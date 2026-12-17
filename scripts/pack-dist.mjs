@@ -18,7 +18,7 @@ const outDir = path.join(root, '.dist')
 const pkgDir = path.join(outDir, 'pkg')
 
 /** `files` 里声明的运行时文件；目录整体复制。 */
-const ENTRIES = ['index.js', 'src/names.js', 'client.js', 'cordis.patch.yml', 'locale', 'docs', 'icon.svg', 'README.md', 'LICENSE']
+const ENTRIES = ['index.js', 'src/names.js', 'client.js', 'cordis.patch.yml', 'locale', 'docs', 'assets', 'screenshots.json', 'icon.svg', 'README.md', 'LICENSE']
 
 await fs.rm(outDir, { recursive: true, force: true })
 await fs.mkdir(pkgDir, { recursive: true })

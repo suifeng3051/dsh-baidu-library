@@ -1,77 +1,131 @@
-# 百度资料库 (Baidu library)
+# 百度资料库
 
-DSH 插件：在左侧栏新增「百度资料库」入口，点开后管理的是**百度网盘「我的应用数据 / bdpan / 我的资料库」**文件夹。页面里新建的文件夹、新建与保存的 Markdown 文件、上传的 Office 文件都直接写到云端；本机只保留一份读取缓存，用于秒开和断网回显，不作为数据源。
+在 DeepSeek Harness 左侧栏直接管理百度网盘文档：Markdown 编辑与实时预览、Office 文件预览、上传、整理，一份面板全部完成。
 
-## 前置条件
+![工作台：目录树、Markdown 编辑与实时预览](assets/screenshot-1.png)
 
-- 运行在 DSH 0.2.2-rc.5 及以上（桌面端或 `dsh web`）；Office 预览依赖宿主内置的 officeKit 服务（不可用时页面会提示）。
-- 本机已安装 `bdpan` 命令行（百度网盘 CLI，**3.9.0 及以上**）并已完成百度网盘登录（`bdpan whoami` 显示已登录）。插件只调用本机的 `bdpan`，查找顺序：配置 `binaryPath` → `PATH` → `~/.local/bin/bdpan` 等常见位置；不读取 `~/.config/bdpan/config.json`，不保存任何凭据。
-- 百度网盘 CLI 的文件操作限定在 `/apps/bdpan/`（即「我的应用数据 / bdpan」）；资料库根目录默认是该目录下的 `我的资料库`，首次打开时自动创建。
+> 界面截图使用示例数据。
 
-## 对应关系
+## 功能特性
 
-| 页面里的动作 | 云端发生的事 |
-|---|---|
-| 打开「百度资料库」 | `bdpan ls` 读取「我的应用数据 / bdpan / 我的资料库」下的目录树（列出文件夹、`.md` 文件与 Office 普通文件） |
-| 新建文件夹 | `bdpan mkdir`，在当前文件夹下创建 |
-| 新建 Markdown 文件 | 临时文件 + `bdpan upload` 上传 `.md`，内容以 `# 文件名` 开头 |
-| 打开文件 | `bdpan download` 下载正文到临时目录后读入编辑器 |
-| 保存 | `bdpan upload --overwrite` 覆盖同一路径（云端会返回新的文件 fsid，Host 记录 alias、Client 同步新 id） |
-| 上传 Office 文件 | `bdpan upload` 把本地 `.doc/.docx/.xls/.xlsx/.ppt/.pptx` 写入当前文件夹 |
-| 预览 Office 文件 | `bdpan download` 取回字节，经应用内置 `officeKit` 转成 PDF，前端用内置 PDF.js 连续滚动预览；失败时降级为逐页 PNG |
-| 用本机应用编辑 | 下载到私有临时目录并调用系统默认应用打开；保存后 `bdpan upload --overwrite` 写回百度网盘 |
-| 重命名 | `bdpan rename`，名称保留原扩展名规则 |
-| 移动 | `bdpan mv`，把文档/文件夹移到另一个文件夹或根目录 |
-| 删除 | `bdpan mv` 移入资料库根目录下的 `_回收站` 文件夹（树里不显示，可在百度网盘里移回；同名时自动加序号），不直接执行 `bdpan rm` |
-| 复制链接 | 读取 `bdpan ls` 返回的 `return_url`，不创建分享链接 |
+- **云端目录树**：读取百度网盘「我的应用数据 / bdpan / 我的资料库」下的文件夹、Markdown 与 Office 文件；支持新建、重命名、移动、删除与刷新，文件类型以 `MD` / `DOCX` / `XLSX` / `PPTX` 徽标区分。
+- **Markdown 编辑器**：CodeMirror 6 语法高亮、行号、括号匹配、撤销历史、自动换行；支持分栏 / 仅编辑 / 仅预览三种视图，以及加粗、斜体、标题、列表、引用、代码块、链接等格式工具。
+- **实时预览**：右侧同步渲染标题、列表、引用、代码块、表格与链接；关闭原始 HTML，文档里的脚本只会作为文本显示。
+- **自动保存与草稿保护**：停止输入约 2 秒后静默写回云端；切走或窗口隐藏时立即保存；未保存内容作为草稿保留，切换文档前自动保存。
+- **Office 文件预览**：`.doc/.docx/.xls/.xlsx/.ppt/.pptx` 上传后转为 PDF 连续滚动预览，失败时降级为逐页 PNG；不依赖本机安装 Office。
+- **用本机应用编辑**：把 Office 文件下载到临时副本并用系统默认应用打开，保存后一键写回百度网盘；云端有变更时先提示确认。
+- **文件整理**：行内重命名、拖拽移动到文件夹或根目录、右键菜单、按原结构导出文件夹；复制文档链接不创建分享。
+- **可回收删除**：删除只把文件移入资料库根目录下的 `_回收站` 文件夹（目录树隐藏），可在百度网盘里移回原位置。
+- **模型工具**：同时注册 `baidu_library_list` / `baidu_library_read` / `baidu_library_write` 三个工具，让 Agent 读写同一份资料库。
 
-## 模型侧工具
+## 界面截图
 
-插件注册三个模型可调用的工具，操作同一个云端目录（Markdown 可读写；Office 文件 `baidu_library_list` 可见，`baidu_library_read` 拒绝读正文）：
+![阅读模式：Markdown 实时预览](assets/screenshot-2.png)
+
+*预览模式：只看渲染后的文档，适合阅读与核对。*
+
+![新建 Markdown 文件](assets/screenshot-3.png)
+
+*新建文档：在当前文件夹中创建 Markdown，默认生成标题并自动打开。*
+
+## 安装
+
+### 前置条件
+
+1. DeepSeek Harness **0.2.2-rc.5 及以上**（桌面端或 `dsh web` 均可；Office 预览依赖宿主内置的 `officeKit` 服务）。
+2. 本机已安装 **bdpan** 命令行（百度网盘 CLI，**3.9.0 及以上**）并完成百度网盘登录：
+   ```sh
+   bdpan version    # 确认版本 ≥ 3.9.0
+   bdpan whoami     # 确认已登录
+   ```
+3. bdpan 的文件操作范围是「我的应用数据 / bdpan」；资料库默认使用该目录下的 `我的资料库` 文件夹，首次打开时自动创建。
+
+### 安装插件
+
+从 npm 安装（推荐）：
+
+```sh
+dsh plugin add dsh-baidu-library@1.0.0
+```
+
+从 GitHub 源码安装：
+
+```sh
+dsh plugin add github:suifeng3051/dsh-baidu-library
+```
+
+在桌面端也可以打开 **插件 → 添加插件**，粘贴包名 `dsh-baidu-library`、安装包（`.tgz`）或本地目录的绝对路径；安装完成后点 **立即启用**，再按提示重启应用。左侧栏出现「百度资料库」入口即安装成功。
+
+## 快速上手
+
+1. 打开左侧栏的 **百度资料库**；首次打开会在你的百度网盘「我的应用数据 / bdpan」下创建 `我的资料库` 文件夹。
+2. 用顶部 **新建文件夹** / **新建 Markdown 文件** / **上传文件** 整理内容；在目录树中右键或拖拽可以重命名、移动、下载、删除。
+3. 点击 Markdown 文件进入编辑器，`Ctrl/Cmd + S` 立即保存；停止输入约 2 秒也会自动保存。
+4. 点击 Office 文件进入只读预览；需要修改时点 **用本机应用编辑**，保存后回到面板 **写回百度网盘**。
+
+## 模型工具
 
 | 工具 | 作用 | 参数 |
-|---|---|---|
-| `baidu_library_list` | 列出某目录的直接子项；`depth` 可同时展开下层目录（1–8） | `path`（相对资料库根目录，省略为根）、`depth`（默认 0） |
-| `baidu_library_read` | 读一篇 Markdown 正文（超过 30000 字符截断） | `path` |
-| `baidu_library_write` | 新建或覆盖 Markdown；缺失的中间目录默认拒绝并提示同名目录候选，`createDirs=true` 才新建；超过 1 MiB 拒写 | `path`、`content`、`mode`（create 默认 / overwrite）、`createDirs`（默认 false） |
+| --- | --- | --- |
+| `baidu_library_list` | 列出某个目录的直接子项；`depth` 可同时展开下层目录（1–8） | `path`（相对资料库根目录，省略为根）、`depth`（默认 0） |
+| `baidu_library_read` | 读取一篇 Markdown 的正文（超过 30000 字符截断并标记） | `path` |
+| `baidu_library_write` | 新建或覆盖 Markdown；缺失的中间目录默认拒绝并提示同名目录候选，`createDirs=true` 才新建；超过 1 MiB 拒写 | `path`、`content`、`mode`（`create` 默认 / `overwrite`）、`createDirs`（默认 `false`） |
+
+Office 文件可以对 `baidu_library_list` 可见，但不能通过工具读取正文，只能在面板中预览或写回。
+
+## 数据与安全
+
+- **云端是唯一数据源**：所有新建、保存、重命名、移动、删除操作都直接调用 `bdpan` 落回百度网盘；本机只保留读取缓存与临时文件。
+- **只用本机已登录账号**：插件通过 `execFile` 调用 `bdpan`（参数直传、不经过 shell、子进程环境只保留白名单变量），不读取 `~/.config/bdpan/config.json`，也不保存任何 token。
+- **操作范围受限**：所有路径都拼接在「我的应用数据 / bdpan / `<rootFolderName>`」下，不会读写网盘其他目录。
+- **删除可恢复**：删除 = 移动到资料库根目录的 `_回收站/` 文件夹；重名时自动加序号，不调用 `bdpan rm`。
+- **临时文件即用即删**：上传、下载、预览使用系统临时目录下的私有目录；「用本机应用编辑」的副本在写回或放弃后删除，超过 12 小时的残留会在下次启动时清理。
+- **不擅自分享**：复制文档链接使用 `bdpan ls` 返回的 `return_url`，不会自动创建分享链接，不改动网盘权限。
 
 ## 配置
 
-插件行（`cordis.patch.yml`）支持：
+插件行（`cordis.patch.yml`）支持以下字段：
 
 | 字段 | 含义 |
-|---|---|
-| `rootFolderName` | 资料库根文件夹名；位于百度网盘「我的应用数据 / bdpan」下，默认 `我的资料库`，不存在则首次打开时创建 |
-| `binaryPath` | 显式指定 `bdpan` 可执行文件路径（测试或非标准安装位置用）；默认按 `PATH` 与常见位置查找 |
-
-## 实现方式
-
-- 浏览器半（`client.js`）只注册左侧栏图标与中央面板，通过需要登录态的精确 Fetch 路由 `/api/baidu-library` 调用 Host 半。
-- Host 半（`index.js`）用 `execFile` 调用本机 `bdpan`：argv 直传、不经过 shell、子进程环境只保留白名单变量、输出做凭据脱敏；所有命令追加 `--json --no-check-update`。内部以 fsid 作为节点 id，`fsid → 相对路径` 由目录树缓存维护；`upload --overwrite` 会换新 fsid，Host 用 alias 让旧 id 继续可用，Client 在保存与刷新后改用新 id。
-- 路径只允许落在 `/apps/bdpan/<rootFolderName>/` 下；`bdpan ls` 对空目录会返回目录自身，`listRemote` 会过滤掉这条自条目。
-- Office 预览主路径由 Host 的 `officeKit.convert()` 转 PDF，再以二进制响应返回前端；降级路径使用 `officeKit.renderImages()` 逐页转 PNG。前端共用同一套预览/缓存/自动保存代码。
-- 上传/下载使用系统临时目录私有目录，用完即删；「用本机应用编辑」在 `dsh-baidu-library-edit` 临时目录保留副本，写回/放弃后删除，超过 12 小时残留下次启动清理。
-
-## 源码与构建
-
-- `src/client.js` 是浏览器半源码；`client.js` 是 `node scripts/build.mjs`（esbuild）产物。
-- `src/paths.js`、`src/names.js`、`src/switch.js`、`src/autosave.js`、`src/snapshot-cache.js` 为可脱离界面测试的纯逻辑模块。
-- 改完源码：
-
-  ```sh
-  pnpm install        # 首次
-  pnpm run build      # node scripts/build.mjs
-  pnpm test           # node --test tests/*.test.mjs
-  ```
-
-- 生效方式：改 `src/*` + `client.js` 后刷新窗口即可；改 `index.js` 必须完全退出并重开应用。
+| --- | --- |
+| `rootFolderName` | 资料库根文件夹名，位于「我的应用数据 / bdpan」下；默认 `我的资料库`，不存在时首次打开自动创建 |
+| `binaryPath` | 显式指定 `bdpan` 可执行文件路径（测试或非标准安装位置使用）；默认按 `PATH`（`~/.local/bin/bdpan` 等常见位置）查找 |
 
 ## 限制
 
-- 依赖本机安装的 `bdpan` CLI（3.9.0+）和已完成的百度网盘登录；桌面端不内置它。未安装、未登录时页面给出错误提示。
 - 只能管理百度网盘「我的应用数据 / bdpan」下的资料库目录，不能管理网盘其他目录。
-- 只处理 `.md/.markdown` 与 `.doc/.docx/.xls/.xlsx/.ppt/.pptx` 普通文件；不提供全文搜索；移动只支持进文件夹/回根目录。
-- Markdown 单文件超过 2 MiB 不打开、不保存；Office 超过 50 MB 不预览/上传/写回；目录树最多 3000 条、8 层；每次保存都是整文件覆盖上传。
-- 删除进资料库根目录下的 `_回收站` 文件夹（树里隐藏），恢复需在百度网盘里手动移回；不提供一键清空回收站。
+- Markdown 单文件上限 2 MiB（超过不打开、不保存）；Office 单文件上限 50 MB（超过不预览、不上传、不写回）；目录树最多 3000 条、8 层深度；每次保存都是整文件覆盖上传。
+- 只列出 `.md/.markdown` 与 `.doc/.docx/.xls/.xlsx/.ppt/.pptx` 普通文件；其他格式不出现在目录树中；不提供全文搜索。
+- Excel 宽表按 LibreOffice 排版分页，可能被拆页；PDF 预览画布不支持文字选择/复制；预览不支持围栏代码语法高亮。
 - 非 SVIP 账号的大文件上传/下载可能受百度网盘限速影响。
-- Windows 上 bdpan 的安装位置与真机行为尚未实测。
+- 只支持 macOS 与 Windows x64；Windows 上 bdpan 的安装位置与真机效果尚未充分验证。
+
+## 故障排查
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 提示「找不到 bdpan 命令行」 | 本机未安装 bdpan，或不在 PATH / 常见位置 | 安装 bdpan（≥ 3.9.0）；或在插件配置里填 `binaryPath` |
+| 提示需要登录或授权（`bdpan_auth`） | bdpan 未登录或登录失效 | 在终端完成百度网盘登录，`bdpan whoami` 确认后点重试 |
+| 页面显示「无法读取百度网盘资料库」 | 网络不可用或 bdpan 调用失败 | 检查网络与登录状态后重试 |
+| 打开文档提示过大 | 单文件超过 2 MiB | 拆分文档 |
+| 删除后想恢复 | 文件在 `_回收站/` 文件夹 | 在百度网盘里打开「我的应用数据 / bdpan / 我的资料库 / _回收站」，把文件移回原位 |
+
+## 开发
+
+```sh
+pnpm install
+pnpm run build        # 用 esbuild 打包 src/client.js → client.js
+pnpm test             # node --test tests/*.test.mjs
+node --check index.js
+pnpm run pack:dist    # 生成可分发 tgz 到 .dist/
+```
+
+- `index.js`：Host 半，负责 `/api/baidu-library` 路由、`bdpan` 子命令调用、目录树/文件缓存、Office 预览服务调用与模型工具。
+- `src/client.js`：浏览器半（React 面板、CodeMirror 6、Markdown 预览、PDF.js、所有界面交互），由 `scripts/build.mjs` 打包为根目录的 `client.js`。
+- `src/names.js`、`src/paths.js`、`src/switch.js`、`src/autosave.js`、`src/snapshot-cache.js`：可独立测试的纯逻辑模块。
+- 生效方式：改 `src/*` 后运行构建并刷新窗口；改 `index.js` 需要完全退出并重开宿主。
+
+## 反馈与许可
+
+- 问题与建议：GitHub [@suifeng3051](https://github.com/suifeng3051) · [Issues](https://github.com/suifeng3051/dsh-baidu-library/issues)
+- 许可证：[MIT](LICENSE)

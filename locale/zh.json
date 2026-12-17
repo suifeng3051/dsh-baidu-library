@@ -1,7 +1,6 @@
 {
   "meta": {
     "title": "百度资料库",
-    "description": "在左侧栏新增「百度资料库」入口：点开后对应百度网盘「我的应用数据 / bdpan / 我的资料库」文件夹。Markdown 支持语法高亮、实时预览、常用格式工具栏与自动保存；Word/PowerPoint/Excel 普通文件支持上传和逐页图片只读预览，并可用本机应用编辑后写回百度网盘。删除的文件会移入资料库下的 _回收站 文件夹，可在百度网盘里找回。依赖本机已安装并登录的 bdpan 命令行（3.9.0 及以上）；未安装、未登录或拔网时页面会显示错误并可重试。关闭插件只移除入口与页面，云端文件不受影响。遇到任何问题，可在 GitHub 上联系 @suifeng3051（https://github.com/suifeng3051/dsh-baidu-library/issues）。",
-    "detail": "docs/DETAIL.md"
+    "description": "在左侧栏新增「百度资料库」入口，直接管理百度网盘「我的应用数据 / bdpan」下的文档。Markdown 支持语法高亮、实时预览、格式工具栏与自动保存；Word / PowerPoint / Excel 支持上传、只读预览，并可用本机应用编辑后写回百度网盘。删除的文件移入资料库下的 _回收站 文件夹，可在百度网盘中找回。需要本机已安装并登录 bdpan 命令行（3.9.0 及以上）；未安装、未登录或断网时页面会显示错误并可重试。关闭插件只移除入口与页面，云端文件不受影响。遇到问题欢迎在 GitHub 上联系 @suifeng3051（https://github.com/suifeng3051/dsh-baidu-library/issues）。"
   }
 }
