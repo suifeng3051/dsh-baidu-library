@@ -42,19 +42,13 @@
 
 ### 安装插件
 
-从 npm 安装（推荐）：
-
-```sh
-dsh plugin add dsh-baidu-library@1.0.0
-```
-
-从 GitHub 源码安装：
+从 GitHub 安装：
 
 ```sh
 dsh plugin add github:suifeng3051/dsh-baidu-library
 ```
 
-在桌面端也可以打开 **插件 → 添加插件**，粘贴包名 `dsh-baidu-library`、安装包（`.tgz`）或本地目录的绝对路径；安装完成后点 **立即启用**，再按提示重启应用。左侧栏出现「百度资料库」入口即安装成功。
+在桌面端也可以打开 **插件 → 添加插件**，粘贴仓库地址 `github:suifeng3051/dsh-baidu-library`、包名 `dsh-baidu-library`（npm 发布后可用），或安装包（`.tgz`）/ 本地目录的绝对路径；安装完成后点 **立即启用**，再按提示重启应用。左侧栏出现「百度资料库」入口即安装成功。
 
 ## 快速上手
 
