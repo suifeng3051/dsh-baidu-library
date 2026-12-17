@@ -1,0 +1,8 @@
+# 百度资料库：把左侧栏的资料库页面接到百度网盘（bdpan 命令行）云端存储。
+# 根目录位于百度网盘「我的应用数据 / bdpan」下，按 rootFolderName（默认 我的资料库）
+# 查找，找不到就在首次打开时创建——每个人装上都落到自己的网盘空间，互不可见。
+- insert:
+    - id: baidu-library
+      name: 'dsh-baidu-library'
+      config:
+        rootFolderName: 我的资料库

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Baidu library",
+    "description": "Adds a Baidu library entry to the left sidebar, backed by the Baidu Netdisk folder 我的应用数据/bdpan/我的资料库. Markdown files support syntax highlighting, live preview, formatting tools, and autosave; Word, PowerPoint, and Excel files can be uploaded, previewed read-only page by page, and edited in a local app then written back to Baidu Netdisk. Deleted items move to the _回收站 folder inside the library and can be restored in Baidu Netdisk. Requires the bdpan CLI (3.9.0 or later) installed and signed in on this machine; when it is missing, signed out, or offline the page shows an error and a retry button. Turning the plugin off only removes the entry and page — cloud files stay. For any issues, contact @suifeng3051 on GitHub (https://github.com/suifeng3051/dsh-baidu-library/issues).",
+    "detail": "docs/DETAIL.md"
+  }
+}
