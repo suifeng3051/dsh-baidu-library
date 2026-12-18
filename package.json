@@ -1,7 +1,7 @@
 {
   "name": "dsh-baidu-library",
   "version": "1.2.0",
-  "description": "Baidu Netdisk library: a left-sidebar entry for Markdown editing plus Office file preview, upload, and local-app editing.",
+  "description": "DSH document library plugin for Baidu Netdisk: Markdown editor with live preview and autosave, PDF/HTML/Office preview, and automatic cloud sync.",
   "author": "suifeng3051",
   "license": "MIT",
   "repository": {
@@ -13,12 +13,22 @@
     "url": "https://github.com/suifeng3051/dsh-baidu-library/issues"
   },
   "keywords": [
+    "dsh",
     "dsh-plugin",
     "deepseek",
     "deepseek-harness",
+    "document-library",
+    "cloud-document",
+    "knowledge-base",
+    "note-taking",
     "baidu-netdisk",
+    "baidu-drive",
     "markdown",
-    "office-preview"
+    "markdown-editor",
+    "office-preview",
+    "pdf-preview",
+    "html-preview",
+    "cloud-sync"
   ],
   "type": "module",
   "engines": {
