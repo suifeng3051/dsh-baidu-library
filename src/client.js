@@ -2180,7 +2180,7 @@ window.__ModuleLoader__.load({
           }
         } catch (error) {
           const isSetupError = error instanceof Error && (error.code === 'bdpan_missing' || error.code === 'bdpan_auth');
-          if (isSetupError && !(quiet && pageStore.tree !== null)) {
+          if (isSetupError) {
             try {
               const env = await callLibrary({ op: 'env' });
               setSetup(env);
@@ -4671,6 +4671,20 @@ window.__ModuleLoader__.load({
                 stepHead(2, step2Done, t('setupStep2')),
                 step2Body,
               ),
+              step2Done ? h(
+                'div',
+                { className: 'dsh-bdlib-setup-actions', style: { justifyContent: 'flex-end' } },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsh-bdlib-btn dsh-bdlib-btn--accent',
+                    disabled: setupBusy,
+                    onClick: () => { void recheckSetup(); },
+                  },
+                  h('span', null, setupBusy ? t('setupRechecking') : t('setupEnter')),
+                ),
+              ) : null,
               setupNotice === null ? null : h('p', { className: 'dsh-bdlib-setup-footer' }, setupNotice),
               h('p', { className: 'dsh-bdlib-setup-footer' }, t('setupFooter')),
             ),
