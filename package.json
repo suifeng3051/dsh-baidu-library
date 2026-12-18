@@ -1,6 +1,6 @@
 {
   "name": "dsh-baidu-library",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Baidu Netdisk library: a left-sidebar entry for Markdown editing plus Office file preview, upload, and local-app editing.",
   "author": "suifeng3051",
   "license": "MIT",

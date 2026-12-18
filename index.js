@@ -52,6 +52,12 @@ const PREVIEW_CACHE_TTL_MS = 30 * 60 * 1000
 /** Local root where external-editor copies live until they are written back or discarded. */
 const EDIT_ROOT = path.join(os.tmpdir(), 'dsh-baidu-library-edit')
 const EDIT_STALE_MS = 12 * 60 * 60 * 1000
+/** Shown to bdpan login as the calling skill; keep in sync with package.json. */
+const PLUGIN_VERSION = '1.1.0'
+/** Oldest bdpan CLI whose auth flow and JSON output this plugin relies on. */
+const MIN_BDPLAN_VERSION = '3.9.0'
+/** Official Baidu CDN installer used by the setup guide's copyable command. */
+const BDPLAN_INSTALLER_BASE = 'https://issuecdn.baidupcs.com/issue/netdisk/ai-bdpan/installer/3.8.4'
 /** Environment a bdpan child may inherit: no app credentials, no ambient tokens. */
 const INHERITED_ENV = new Set([
   'HOME', 'USERPROFILE', 'PATH', 'SystemRoot', 'WINDIR', 'HOMEDRIVE', 'HOMEPATH',
@@ -220,7 +226,8 @@ function failureOfBdpan(error) {
  * @param {object} config - row config.
  * @param {string} command - bdpan subcommand (e.g. `ls`, `upload`, `mkdir`).
  * @param {string[]} args - command argv.
- * @param {{ cwd?: string, timeout?: number }} [options] - working directory and timeout.
+ * @param {{ cwd?: string, timeout?: number, keepEnvelope?: boolean }} [options] - working directory,
+ *   timeout, and whether a non-zero exit with a JSON envelope is returned instead of thrown.
  * @returns {Promise<any>} parsed JSON result.
  */
 async function runBdpan(config, command, args, options = {}) {
@@ -237,8 +244,153 @@ async function runBdpan(config, command, args, options = {}) {
     return parseBdpanOutput(stdout)
   } catch (error) {
     if (error instanceof LibraryError) throw error
+    if (options.keepEnvelope === true) {
+      const stdout = typeof error?.stdout === 'string' ? error.stdout.trim() : ''
+      if (stdout !== '') {
+        try {
+          return parseBdpanOutput(stdout)
+        } catch {
+          // Not a complete JSON envelope: fall through to the normal failure path.
+        }
+      }
+    }
     throw failureOfBdpan(error)
   }
+}
+
+/** Compare two dotted numeric versions; returns negative, zero or positive. */
+function compareVersions(left, right) {
+  const parse = value => String(value).split(/[.-]/u).slice(0, 3).map(part => Number.parseInt(part, 10) || 0)
+  const a = parse(left)
+  const b = parse(right)
+  for (let index = 0; index < 3; index += 1) {
+    if (a[index] !== b[index]) return a[index] - b[index]
+  }
+  return 0
+}
+
+/** Shell command that installs the official bdpan CLI for this machine's platform. */
+function installCommandForPlatform(platform = process.platform, arch = process.arch) {
+  if (platform === 'darwin') {
+    const name = arch === 'arm64' ? 'darwin-arm64' : arch === 'x64' ? 'darwin-amd64' : ''
+    if (name === '') return ''
+    return `curl -fsSL ${BDPLAN_INSTALLER_BASE}/bdpan-installer-${name} -o /tmp/bdpan-installer && chmod +x /tmp/bdpan-installer && /tmp/bdpan-installer --yes`
+  }
+  if (platform === 'win32' && arch === 'x64') {
+    return `curl.exe -fsSL ${BDPLAN_INSTALLER_BASE}/bdpan-installer-windows-amd64.exe -o "$env:TEMP\\bdpan-installer.exe"; & "$env:TEMP\\bdpan-installer.exe" --yes`
+  }
+  return ''
+}
+
+/** Run `bdpan version` and read the CLI version from its first line. */
+async function readBinaryVersion(binary) {
+  const { stdout, stderr } = await execFileAsync(binary, ['version', '--no-check-update'], {
+    env: childEnvironment(),
+    timeout: 8000,
+    maxBuffer: 1024 * 1024,
+    windowsHide: true,
+  })
+  const text = `${stdout ?? ''}\n${stderr ?? ''}`
+  const match = text.match(/bdpan[:\s]+v?([0-9]+(?:\.[0-9]+){1,3})/iu)
+    ?? text.match(/\bv?([0-9]+\.[0-9]+\.[0-9]+)\b/u)
+  return match === null ? null : match[1]
+}
+
+/**
+ * Report whether bdpan is installed, recent enough, and signed in, plus the
+ * platform-specific install command for the setup guide.
+ * @param {object} config - row config.
+ */
+async function inspectEnvironment(config) {
+  const platform = process.platform
+  const arch = process.arch
+  const base = {
+    platform,
+    arch,
+    minVersion: MIN_BDPLAN_VERSION,
+    installCommand: installCommandForPlatform(platform, arch),
+  }
+  let binary
+  try {
+    binary = await resolveBinary(config)
+  } catch (error) {
+    if (error instanceof LibraryError && error.code === 'bdpan_missing') {
+      return { ...base, installed: false, version: null, supported: false, authenticated: false, username: '' }
+    }
+    throw error
+  }
+  let version = null
+  try {
+    version = await readBinaryVersion(binary)
+  } catch (error) {
+    if (error instanceof Error && error.code === 'ENOENT') {
+      return { ...base, installed: false, version: null, supported: false, authenticated: false, username: '' }
+    }
+    if (error?.killed === true || error?.signal !== undefined) {
+      return { ...base, installed: true, version: null, supported: false, authenticated: false, username: '', error: 'bdpan 响应超时' }
+    }
+    return {
+      ...base,
+      installed: true,
+      version: null,
+      supported: false,
+      authenticated: false,
+      username: '',
+      error: redact(error instanceof Error ? error.message : String(error)),
+    }
+  }
+  const supported = version !== null && compareVersions(version, MIN_BDPLAN_VERSION) >= 0
+  if (!supported) {
+    return { ...base, installed: true, version, supported: false, authenticated: false, username: '' }
+  }
+  let authenticated = false
+  let username = ''
+  let authError
+  try {
+    const who = await runBdpan(config, 'whoami', [])
+    authenticated = who?.authenticated === true && who?.has_valid_token !== false
+    username = typeof who?.username === 'string' ? who.username : ''
+  } catch (error) {
+    authError = error instanceof LibraryError ? error.message : redact(error instanceof Error ? error.message : String(error))
+  }
+  return { ...base, installed: true, version, supported, authenticated, username, ...(authError === undefined ? {} : { error: authError }) }
+}
+
+/**
+ * Ask the official CLI for a Baidu Netdisk authorization link. The caller's UI
+ * must have confirmed the safety notice first (passed as --auth-confirmed).
+ * @param {object} config - row config.
+ * @returns {Promise<{ status: 'authenticated' } | { status: 'pending', url: string }>}
+ */
+async function beginLogin(config) {
+  const result = await runBdpan(
+    config,
+    'login',
+    ['--auth-flow', 'cli', '--skill-name', 'dsh-baidu-library', '--skill-version', PLUGIN_VERSION, '--auth-confirmed'],
+    { keepEnvelope: true, timeout: 30000 },
+  )
+  const data = result?.data !== undefined && result.data !== null && typeof result.data === 'object'
+    ? result.data
+    : result !== null && typeof result === 'object' ? result : {}
+  const status = typeof data.status === 'string' ? data.status : ''
+  if (status === 'authenticated' || data.authenticated === true || result?.authenticated === true) {
+    return { status: 'authenticated' }
+  }
+  const url = typeof data.auth_url === 'string' && data.auth_url !== ''
+    ? data.auth_url
+    : typeof data.authUrl === 'string' && data.authUrl !== ''
+      ? data.authUrl
+      : typeof data.url === 'string' ? data.url : ''
+  if (url !== '') return { status: 'pending', url }
+  if (status === 'confirmation_required') {
+    throw new LibraryError('bdpan_auth', '需要确认安全须知后才能发起百度网盘授权')
+  }
+  const message = typeof data.message === 'string' && data.message !== ''
+    ? data.message
+    : typeof result?.error === 'string' && result.error !== ''
+      ? result.error
+      : typeof result?.message === 'string' && result.message !== '' ? result.message : ''
+  throw bdpanError(message || '获取百度网盘授权链接失败')
 }
 
 /** Accept only a command result that reports success. */
@@ -1166,9 +1318,13 @@ async function writeEditedFile(config, cache, request) {
  * @returns {Promise<Record<string, unknown>>} the operation value.
  */
 async function operate(config, cache, request, ctx) {
+  const op = request.op
+  // Setup-guide operations run before any cloud call so a missing CLI or a
+  // signed-out account can be reported instead of failing the whole request.
+  if (op === 'env') return inspectEnvironment(config)
+  if (op === 'loginStart') return beginLogin(config)
   const rootId = await resolveRootFolder(config, cache)
   const rootName = rootFolderName(config)
-  const op = request.op
   switch (op) {
     case 'tree': {
       return readCloudTree(config, rootId, rootName, cache, request.force === true)

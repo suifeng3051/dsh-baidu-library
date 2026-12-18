@@ -354,6 +354,44 @@ window.__ModuleLoader__.load({
       loadFailedTitle: '无法读取百度网盘资料库',
       loadFailedHint: '请确认本机已安装并登录 bdpan（百度网盘命令行）、网络可用，然后重试。',
       retry: '重试',
+      setupTitle: '开始使用百度资料库',
+      setupSubtitle: '完成以下两步，即可在左侧栏管理百度网盘里的文档。',
+      setupStep1: '安装 bdpan 命令行',
+      setupStep1Desc: '百度资料库通过百度网盘官方命令行工具 bdpan（3.9.0 及以上）访问你的网盘，无需安装百度网盘桌面客户端。',
+      setupInstalled: '已安装 v{version}',
+      setupVersionTooOld: '当前版本 {version}，需要 3.9.0 及以上，请先升级 bdpan。',
+      setupVersionUnknown: '无法识别 bdpan 版本，请确认版本不低于 3.9.0。',
+      setupInstallHint: '打开「终端」，执行下面的命令安装 bdpan：',
+      setupInstallHintWindows: '打开 PowerShell，执行下面的命令安装 bdpan：',
+      setupInstallUnsupported: '当前系统暂不支持自动安装命令，请参考百度网盘 bdpan 官方文档安装。',
+      setupCopy: '复制命令',
+      setupCopied: '已复制',
+      setupRecheck: '重新检测',
+      setupRechecking: '检测中…',
+      setupStep2: '登录百度网盘',
+      setupStep2Disabled: '完成第 1 步后即可登录。',
+      setupLoggedIn: '已登录：{name}',
+      setupLoginHint: '点击下方按钮获取百度网盘授权链接，然后在浏览器中完成授权。',
+      setupLoginStart: '登录百度网盘',
+      setupLoginStarting: '正在获取授权链接…',
+      setupAuthNoticeTitle: '授权前请确认安全须知',
+      setupAuthNotice: '仅在可信环境授权，以免网盘数据被窃取；在公共环境用完后，请执行退出登录，彻底清除授权；请备份重要数据并审核操作；不要在对话或公开仓库中暴露凭证；使用完可注销。',
+      setupAuthCancel: '取消',
+      setupAuthConfirm: '我已阅读并同意，继续授权',
+      setupAuthLinkHint: '请打开授权页面，用百度网盘账号完成授权；如果使用另一台设备，请复制链接到该设备打开。',
+      setupAuthOpen: '打开授权页面',
+      setupAuthCopyLink: '复制授权链接',
+      setupAuthDone: '我已完成授权，继续',
+      setupAuthPending: '尚未检测到授权。请先在浏览器中完成授权，再点击「我已完成授权，继续」。',
+      setupAuthAgain: '重新获取授权链接',
+      setupAuthFailed: '没有获取到授权链接，请稍后重试。',
+      setupFooter: '所有操作仅在本机通过 bdpan 完成，插件不保存你的账号或 token。',
+      setupDone: '百度网盘连接成功',
+      setupEnter: '进入资料库',
+      setupUnavailable: '当前环境无法完成初始化，请检查本机网络后重试。',
+      setupErrorTitle: '初始化未完成',
+      setupStepDone: '已完成',
+      setupCurrent: '待完成',
       rootLabel: '我的资料库',
       editorPlaceholder: '在这里书写 Markdown…',
       previewEmpty: '预览区会显示渲染后的 Markdown。',
@@ -479,6 +517,44 @@ window.__ModuleLoader__.load({
       loadFailedTitle: 'Cannot read the Baidu Netdisk library',
       loadFailedHint: 'Check that the bdpan CLI (Baidu Netdisk) is installed and signed in on this machine, and the network is available, then retry.',
       retry: 'Retry',
+      setupTitle: 'Get started with Baidu library',
+      setupSubtitle: 'Complete the two steps below to manage your Baidu Netdisk documents in the left sidebar.',
+      setupStep1: 'Install the bdpan CLI',
+      setupStep1Desc: 'Baidu library uses the official Baidu Netdisk command-line tool bdpan (3.9.0 or later) to reach your drive. The Baidu Netdisk desktop app is not required.',
+      setupInstalled: 'Installed v{version}',
+      setupVersionTooOld: 'Version {version} is installed; 3.9.0 or later is required. Update bdpan first.',
+      setupVersionUnknown: 'Could not read the bdpan version. Make sure it is 3.9.0 or later.',
+      setupInstallHint: 'Open Terminal and run the command below to install bdpan:',
+      setupInstallHintWindows: 'Open PowerShell and run the command below to install bdpan:',
+      setupInstallUnsupported: 'Automatic install is not available on this platform. Follow the official bdpan documentation to install it.',
+      setupCopy: 'Copy command',
+      setupCopied: 'Copied',
+      setupRecheck: 'Check again',
+      setupRechecking: 'Checking…',
+      setupStep2: 'Sign in to Baidu Netdisk',
+      setupStep2Disabled: 'Available after step 1 is complete.',
+      setupLoggedIn: 'Signed in as {name}',
+      setupLoginHint: 'Get a Baidu Netdisk authorization link, then finish the authorization in your browser.',
+      setupLoginStart: 'Sign in to Baidu Netdisk',
+      setupLoginStarting: 'Getting authorization link…',
+      setupAuthNoticeTitle: 'Confirm the safety notice before authorizing',
+      setupAuthNotice: 'Authorize only in a trusted environment so your drive data cannot be stolen; sign out after using a public environment; back up important data and review the actions; never expose credentials in chats or public repositories; sign out when finished.',
+      setupAuthCancel: 'Cancel',
+      setupAuthConfirm: 'I have read and agree — continue',
+      setupAuthLinkHint: 'Open the authorization page and approve access with your Baidu Netdisk account. If you use another device, copy the link to that device.',
+      setupAuthOpen: 'Open authorization page',
+      setupAuthCopyLink: 'Copy link',
+      setupAuthDone: 'I have authorized — continue',
+      setupAuthPending: 'Authorization is not detected yet. Finish it in the browser, then click “I have authorized — continue”.',
+      setupAuthAgain: 'Get a new authorization link',
+      setupAuthFailed: 'No authorization link was returned. Try again shortly.',
+      setupFooter: 'Everything runs locally through bdpan; the plugin never stores your account or token.',
+      setupDone: 'Connected to Baidu Netdisk',
+      setupEnter: 'Open library',
+      setupUnavailable: 'Setup could not be completed. Check the network and try again.',
+      setupErrorTitle: 'Setup not completed',
+      setupStepDone: 'Done',
+      setupCurrent: 'To do',
       rootLabel: 'My library',
       editorPlaceholder: 'Write Markdown here…',
       previewEmpty: 'The preview shows rendered Markdown.',
@@ -1311,6 +1387,32 @@ window.__ModuleLoader__.load({
       '.dsh-bdlib-card-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}',
       '@media (max-width: 900px){.dsh-bdlib-tree{flex-basis:190px;width:190px}.dsh-bdlib-pane--split{flex-basis:50%;width:50%}}',
       '@media (max-width: 860px){.dsh-bdlib-head-actions .dsh-bdlib-btn span{display:none}.dsh-bdlib-head-actions .dsh-bdlib-btn{padding:0 8px}}',
+      '.dsh-bdlib-setup{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;padding:30px 24px 36px}',
+      '.dsh-bdlib-setup-inner{width:min(640px,100%);display:flex;flex-direction:column;gap:14px;align-self:flex-start}',
+      '.dsh-bdlib-setup-hero{display:flex;align-items:center;gap:14px;margin-bottom:2px}',
+      '.dsh-bdlib-setup-logo{width:46px;height:46px;flex:0 0 auto;border-radius:13px;background:linear-gradient(145deg,#5a9bff 0%,#2f6bff 50%,#1a4fd6 100%);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(47,107,255,.22)}',
+      '.dsh-bdlib-setup-h1{margin:0;font-size:18px;line-height:1.4;font-weight:600}',
+      '.dsh-bdlib-setup-sub{margin:2px 0 0;font-size:12.5px;line-height:1.6;color:var(--dsw-alias-label-secondary)}',
+      '.dsh-bdlib-setup-step{border:1px solid var(--dsw-alias-border-l1);border-radius:14px;padding:16px 18px 18px;background:var(--dsw-alias-bg-layer-1,var(--dsw-alias-bg-base))}',
+      '.dsh-bdlib-setup-step--done{border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary,#1f9d55) 32%,transparent)}',
+      '.dsh-bdlib-setup-step-head{display:flex;align-items:center;gap:10px;min-width:0}',
+      '.dsh-bdlib-setup-num{width:24px;height:24px;flex:0 0 auto;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--dsw-alias-state-business-primary,var(--dsw-alias-link,#2f6bff));background:color-mix(in srgb,var(--dsw-alias-state-business-primary,#2f6bff) 12%,transparent)}',
+      '.dsh-bdlib-setup-step--done .dsh-bdlib-setup-num{color:#fff;background:var(--dsw-alias-state-success-primary,#1f9d55)}',
+      '.dsh-bdlib-setup-step-title{margin:0;font-size:14px;font-weight:600;flex:1;min-width:0}',
+      '.dsh-bdlib-setup-pill{flex:0 0 auto;font-size:11px;line-height:18px;padding:1px 8px;border-radius:999px;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}',
+      '.dsh-bdlib-setup-pill--done{color:var(--dsw-alias-state-success-primary,#1f9d55);background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#1f9d55) 12%,transparent)}',
+      '.dsh-bdlib-setup-desc{margin:10px 0 0;font-size:12.5px;line-height:1.7;color:var(--dsw-alias-label-secondary)}',
+      '.dsh-bdlib-setup-status{margin:10px 0 0;display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.6;color:var(--dsw-alias-state-success-primary,#1f9d55)}',
+      '.dsh-bdlib-setup-status--warn{color:var(--dsw-alias-state-warning-primary,#b26a00)}',
+      '.dsh-bdlib-setup-cmd{display:flex;align-items:flex-start;gap:8px;margin-top:10px}',
+      '.dsh-bdlib-setup-cmd pre{flex:1;min-width:0;margin:0;padding:10px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.65;white-space:pre-wrap;word-break:break-all;user-select:text}',
+      '.dsh-bdlib-setup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}',
+      '.dsh-bdlib-setup-error{margin:0;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.6;color:var(--dsw-alias-state-error-primary);background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#d93025) 8%,transparent);word-break:break-word}',
+      '.dsh-bdlib-setup-notice{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--dsw-alias-bg-layer-2)}',
+      '.dsh-bdlib-setup-notice-title{margin:0 0 6px;font-size:12.5px;font-weight:600}',
+      '.dsh-bdlib-setup-notice p{margin:0;font-size:12px;line-height:1.75;color:var(--dsw-alias-label-secondary)}',
+      '.dsh-bdlib-setup-link{margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary);word-break:break-all;user-select:text}',
+      '.dsh-bdlib-setup-footer{margin:2px 0 0;font-size:11.5px;line-height:1.6;color:var(--dsw-alias-label-secondary);text-align:center}',
     ].join('\n');
 
     /**
@@ -1849,6 +1951,15 @@ window.__ModuleLoader__.load({
       /** Transient “link copied” hint anchored to the copy button: { top, right }. */
       const [linkHint, setLinkHint] = useState(null);
       const [loadFailure, setLoadFailure] = useState(null);
+      /** Setup guide state (missing CLI / signed-out account); null while the library works normally. */
+      const [setup, setSetup] = useState(null);
+      const [setupBusy, setSetupBusy] = useState(false);
+      const [setupError, setSetupError] = useState(null);
+      const [setupNotice, setSetupNotice] = useState(null);
+      const [authUrl, setAuthUrl] = useState('');
+      const [authPending, setAuthPending] = useState(false);
+      const [authConfirm, setAuthConfirm] = useState(false);
+      const [setupCopied, setSetupCopied] = useState('');
       const [dialog, setDialog] = useState(null);
       const [draft, setDraft] = useState('');
       const [dialogError, setDialogError] = useState(null);
@@ -2068,6 +2179,17 @@ window.__ModuleLoader__.load({
             }
           }
         } catch (error) {
+          const isSetupError = error instanceof Error && (error.code === 'bdpan_missing' || error.code === 'bdpan_auth');
+          if (isSetupError && !(quiet && pageStore.tree !== null)) {
+            try {
+              const env = await callLibrary({ op: 'env' });
+              setSetup(env);
+              setLoadFailure(null);
+              return;
+            } catch (envError) {
+              // Fall through to the ordinary failure display.
+            }
+          }
           if (quiet && pageStore.tree !== null) {
             setNotice({ tone: 'error', text: describeFailure(error, t) });
           } else {
@@ -2077,6 +2199,149 @@ window.__ModuleLoader__.load({
           if (!quiet) setBusy(false);
         }
       }, [t]);
+
+      /** Read bdpan installation/version/login state for the setup guide. */
+      const recheckSetup = useCallback(async () => {
+        setSetupBusy(true);
+        setSetupError(null);
+        try {
+          const env = await callLibrary({ op: 'env' });
+          setSetup(env);
+          if (env.installed === true && env.supported === true && env.authenticated === true) {
+            // A business call both verifies the cloud and claims a pending authorization key.
+            try {
+              const value = await callLibrary({ op: 'tree', force: true });
+              pruneNameOverrides(value.nodes, renameOverridesRef.current);
+              pruneTreePatch(value.nodes, treePatchRef.current);
+              const tree = {
+                root: { id: value.root.id, name: value.root.name },
+                nodes: applyTreePatch(
+                  applyNameOverrides(value.nodes, renameOverridesRef.current),
+                  treePatchRef.current,
+                ),
+              };
+              pageStore.tree = tree;
+              pageStore.loadedAt = Date.now();
+              setRoot(tree.root);
+              setNodes(tree.nodes);
+              setLoadFailure(null);
+              setSetup(null);
+              setAuthPending(false);
+              setAuthUrl('');
+              setAuthConfirm(false);
+              setNotice({ tone: 'ok', text: t('setupDone') });
+            } catch (treeError) {
+              if (treeError instanceof Error && treeError.code === 'bdpan_auth') {
+                setSetupError(t('setupAuthPending'));
+              } else {
+                setSetupError(describeFailure(treeError, t));
+              }
+            }
+          }
+        } catch (error) {
+          setSetupError(describeFailure(error, t));
+        } finally {
+          setSetupBusy(false);
+        }
+      }, [t]);
+
+      /** Try to enter the library after the browser authorization completed. */
+      const finishAuth = useCallback(async silent => {
+        if (!silent) {
+          setSetupBusy(true);
+          setSetupError(null);
+        }
+        try {
+          const value = await callLibrary({ op: 'tree', force: true });
+          pruneNameOverrides(value.nodes, renameOverridesRef.current);
+          pruneTreePatch(value.nodes, treePatchRef.current);
+          const tree = {
+            root: { id: value.root.id, name: value.root.name },
+            nodes: applyTreePatch(
+              applyNameOverrides(value.nodes, renameOverridesRef.current),
+              treePatchRef.current,
+            ),
+          };
+          pageStore.tree = tree;
+          pageStore.loadedAt = Date.now();
+          setRoot(tree.root);
+          setNodes(tree.nodes);
+          setLoadFailure(null);
+          setSetup(null);
+          setAuthPending(false);
+          setAuthUrl('');
+          setAuthConfirm(false);
+          setSetupCopied('');
+          setSetupError(null);
+          setNotice({ tone: 'ok', text: t('setupDone') });
+          return true;
+        } catch (error) {
+          if (error instanceof Error && (error.code === 'bdpan_missing' || error.code === 'bdpan_auth')) {
+            try {
+              const env = await callLibrary({ op: 'env' });
+              setSetup(env);
+            } catch (envError) {
+              // Keep the current setup view.
+            }
+            if (!silent) {
+              setSetupError(error.code === 'bdpan_auth' ? t('setupAuthPending') : describeFailure(error, t));
+            }
+          } else if (!silent) {
+            setSetupError(describeFailure(error, t));
+          }
+          return false;
+        } finally {
+          if (!silent) setSetupBusy(false);
+        }
+      }, [t]);
+
+      /** Ask the Host for a fresh Baidu Netdisk authorization link. */
+      const startLogin = useCallback(async () => {
+        setAuthConfirm(false);
+        setSetupBusy(true);
+        setSetupError(null);
+        try {
+          const result = await callLibrary({ op: 'loginStart' });
+          if (result !== null && result !== undefined && result.status === 'authenticated') {
+            await finishAuth(false);
+          } else if (result !== null && result !== undefined && typeof result.url === 'string' && result.url !== '') {
+            setAuthUrl(result.url);
+            setAuthPending(true);
+            setSetupNotice(null);
+          } else {
+            setSetupError(t('setupAuthFailed'));
+          }
+        } catch (error) {
+          setSetupError(describeFailure(error, t));
+        } finally {
+          setSetupBusy(false);
+        }
+      }, [finishAuth, t]);
+
+      /** Copy one setup string (install command or authorization link). */
+      const copySetupText = useCallback(async (text, kind) => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setSetupCopied(kind);
+          setSetupNotice(null);
+          setTimeout(() => {
+            setSetupCopied(previous => (previous === kind ? '' : previous));
+          }, 1600);
+        } catch (error) {
+          setSetupError(t('copyFailed'));
+        }
+      }, [t]);
+
+      // After the browser authorization page opens, returning to the app can
+      // claim the pending authorization with one silent attempt.
+      useEffect(() => {
+        if (setup === null || authPending !== true) return undefined;
+        const onFocus = () => {
+          if (typeof document !== 'undefined' && document.visibilityState === 'visible') void finishAuth(true);
+        };
+        window.addEventListener('focus', onFocus);
+        return () => window.removeEventListener('focus', onFocus);
+      }, [setup, authPending, finishAuth]);
 
       // Mirror the reader's state into the module store so the next mount
       // restores the open file and the expanded folders instead of losing them.
@@ -4192,6 +4457,227 @@ window.__ModuleLoader__.load({
           applyTreeWidth(treeWidthRef.current + (event.key === 'ArrowRight' ? 16 : -16));
         },
       });
+
+      const setupElement = setup === null ? null : (() => {
+        const installedOk = setup.installed === true && setup.supported === true;
+        const step1Done = installedOk;
+        const step2Done = step1Done && setup.authenticated === true;
+        const command = typeof setup.installCommand === 'string' ? setup.installCommand : '';
+        const platformHint = setup.platform === 'win32' ? t('setupInstallHintWindows') : t('setupInstallHint');
+        const head = h(
+          'div',
+          { className: 'dsh-bdlib-head' },
+          h('h1', { className: 'dsh-bdlib-title' }, t('title')),
+          h('span', { className: 'dsh-bdlib-tag' }, t('cloudTag')),
+          h(
+            'div',
+            { className: 'dsh-bdlib-head-actions' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsh-bdlib-btn',
+                disabled: setupBusy,
+                onClick: () => { void recheckSetup(); },
+              },
+              h('span', null, setupBusy ? t('setupRechecking') : t('setupRecheck')),
+            ),
+          ),
+        );
+        const logo = h(
+          'div',
+          { className: 'dsh-bdlib-setup-logo', 'aria-hidden': 'true' },
+          h(
+            'svg',
+            { width: 26, height: 26, viewBox: '0 0 36 36', fill: 'none', focusable: 'false' },
+            h('path', {
+              d: 'M10.2 26.6h15.6a5.2 5.2 0 0 0 .7-10.35 7.4 7.4 0 0 0-14.2-2.1 5.9 5.9 0 0 0-2.1 12.45Z',
+              stroke: '#fff', strokeWidth: 2.3, strokeLinejoin: 'round',
+            }),
+            h('path', {
+              d: 'M18 22.6v-7m0 0-3.1 3.1m3.1-3.1 3.1 3.1',
+              stroke: '#fff', strokeWidth: 2.3, strokeLinecap: 'round', strokeLinejoin: 'round',
+            }),
+          ),
+        );
+        const stepHead = (number, done, title) => h(
+          'div',
+          { className: 'dsh-bdlib-setup-step-head' },
+          h('span', { className: 'dsh-bdlib-setup-num' }, done ? '✓' : String(number)),
+          h('h3', { className: 'dsh-bdlib-setup-step-title' }, title),
+          h('span', { className: `dsh-bdlib-setup-pill${done ? ' dsh-bdlib-setup-pill--done' : ''}` }, done ? t('setupStepDone') : t('setupCurrent')),
+        );
+        const step1Body = step1Done
+          ? h('p', { className: 'dsh-bdlib-setup-status' }, '✓ ', fill(t('setupInstalled'), { version: setup.version || '' }))
+          : setup.installed === true
+            ? h('p', { className: 'dsh-bdlib-setup-status dsh-bdlib-setup-status--warn' },
+              setup.version === null || setup.version === undefined
+                ? t('setupVersionUnknown')
+                : fill(t('setupVersionTooOld'), { version: setup.version }))
+            : command === ''
+              ? h('p', { className: 'dsh-bdlib-setup-status dsh-bdlib-setup-status--warn' }, t('setupInstallUnsupported'))
+              : h(
+                React.Fragment,
+                null,
+                h('p', { className: 'dsh-bdlib-setup-desc' }, platformHint),
+                h(
+                  'div',
+                  { className: 'dsh-bdlib-setup-cmd' },
+                  h('pre', null, command),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-bdlib-btn',
+                      onClick: () => { void copySetupText(command, 'cmd'); },
+                    },
+                    h('span', null, setupCopied === 'cmd' ? t('setupCopied') : t('setupCopy')),
+                  ),
+                ),
+              );
+        const step2Body = !step1Done
+          ? h('p', { className: 'dsh-bdlib-setup-desc' }, t('setupStep2Disabled'))
+          : setup.authenticated === true
+            ? h('p', { className: 'dsh-bdlib-setup-status' }, '✓ ', fill(t('setupLoggedIn'), { name: setup.username || '—' }))
+            : authConfirm
+              ? h(
+                'div',
+                { className: 'dsh-bdlib-setup-notice' },
+                h('p', { className: 'dsh-bdlib-setup-notice-title' }, t('setupAuthNoticeTitle')),
+                h('p', null, t('setupAuthNotice')),
+                h(
+                  'div',
+                  { className: 'dsh-bdlib-setup-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-bdlib-btn dsh-bdlib-btn--accent',
+                      disabled: setupBusy,
+                      onClick: () => { void startLogin(); },
+                    },
+                    h('span', null, setupBusy ? t('setupLoginStarting') : t('setupAuthConfirm')),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-bdlib-btn',
+                      disabled: setupBusy,
+                      onClick: () => { setAuthConfirm(false); },
+                    },
+                    h('span', null, t('setupAuthCancel')),
+                  ),
+                ),
+              )
+              : authPending && authUrl !== ''
+                ? h(
+                  React.Fragment,
+                  null,
+                  h('p', { className: 'dsh-bdlib-setup-desc' }, t('setupAuthLinkHint')),
+                  h('div', { className: 'dsh-bdlib-setup-link' }, authUrl),
+                  h(
+                    'div',
+                    { className: 'dsh-bdlib-setup-actions' },
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsh-bdlib-btn dsh-bdlib-btn--accent',
+                        disabled: setupBusy,
+                        onClick: () => { window.open(authUrl, '_blank', 'noopener,noreferrer'); },
+                      },
+                      h('span', null, t('setupAuthOpen')),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsh-bdlib-btn',
+                        disabled: setupBusy,
+                        onClick: () => { void copySetupText(authUrl, 'link'); },
+                      },
+                      h('span', null, setupCopied === 'link' ? t('setupCopied') : t('setupAuthCopyLink')),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsh-bdlib-btn dsh-bdlib-btn--primary',
+                        disabled: setupBusy,
+                        onClick: () => { void finishAuth(false); },
+                      },
+                      h('span', null, setupBusy ? t('setupRechecking') : t('setupAuthDone')),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsh-bdlib-btn',
+                        disabled: setupBusy,
+                        onClick: () => { setAuthPending(false); setAuthUrl(''); setAuthConfirm(true); },
+                      },
+                      h('span', null, t('setupAuthAgain')),
+                    ),
+                  ),
+                )
+                : h(
+                  'div',
+                  { className: 'dsh-bdlib-setup-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsh-bdlib-btn dsh-bdlib-btn--accent',
+                      disabled: setupBusy,
+                      onClick: () => { setAuthConfirm(true); },
+                    },
+                    h('span', null, setupBusy ? t('setupLoginStarting') : t('setupLoginStart')),
+                  ),
+                );
+        return h(
+          'div',
+          { className: 'dsh-bdlib-root', ref: rootRef },
+          h('style', null, STYLES),
+          head,
+          h(
+            'div',
+            { className: 'dsh-bdlib-setup' },
+            h(
+              'div',
+              { className: 'dsh-bdlib-setup-inner' },
+              h(
+                'div',
+                { className: 'dsh-bdlib-setup-hero' },
+                logo,
+                h(
+                  'div',
+                  null,
+                  h('h2', { className: 'dsh-bdlib-setup-h1' }, t('setupTitle')),
+                  h('p', { className: 'dsh-bdlib-setup-sub' }, t('setupSubtitle')),
+                ),
+              ),
+              setupError === null ? null : h('p', { className: 'dsh-bdlib-setup-error', role: 'alert' }, setupError),
+              h(
+                'section',
+                { className: `dsh-bdlib-setup-step${step1Done ? ' dsh-bdlib-setup-step--done' : ''}` },
+                stepHead(1, step1Done, t('setupStep1')),
+                h('p', { className: 'dsh-bdlib-setup-desc' }, t('setupStep1Desc')),
+                step1Body,
+              ),
+              h(
+                'section',
+                { className: `dsh-bdlib-setup-step${step2Done ? ' dsh-bdlib-setup-step--done' : ''}` },
+                stepHead(2, step2Done, t('setupStep2')),
+                step2Body,
+              ),
+              setupNotice === null ? null : h('p', { className: 'dsh-bdlib-setup-footer' }, setupNotice),
+              h('p', { className: 'dsh-bdlib-setup-footer' }, t('setupFooter')),
+            ),
+          ),
+        );
+      })();
+      if (setupElement !== null) return setupElement;
 
       return h(
         'div',
