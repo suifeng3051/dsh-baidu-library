@@ -42,6 +42,8 @@ const BDPAN_TRANSFER_TIMEOUT_MS = 180000
 const BDPAN_MAX_BUFFER = 8 * 1024 * 1024
 const MARKDOWN_NAME = /\.(md|markdown)$/i
 const OFFICE_NAME = /\.(doc|docx|xls|xlsx|ppt|pptx)$/i
+const PDF_NAME = /\.pdf$/i
+const HTML_NAME = /\.(html|htm)$/i
 /** Maximum Office file size for upload, preview, and write-back (matches officeKit input limit). */
 const MAX_OFFICE_BYTES = 50 * 1024 * 1024
 /** One preview page is rendered at this DPI and bounded before crossing the route. */
@@ -53,7 +55,7 @@ const PREVIEW_CACHE_TTL_MS = 30 * 60 * 1000
 const EDIT_ROOT = path.join(os.tmpdir(), 'dsh-baidu-library-edit')
 const EDIT_STALE_MS = 12 * 60 * 60 * 1000
 /** Shown to bdpan login as the calling skill; keep in sync with package.json. */
-const PLUGIN_VERSION = '1.1.0'
+const PLUGIN_VERSION = '1.2.0'
 /** Oldest bdpan CLI whose auth flow and JSON output this plugin relies on. */
 const MIN_BDPLAN_VERSION = '3.9.0'
 /** Official Baidu CDN installer used by the setup guide's copyable command. */
@@ -485,21 +487,23 @@ function fileKindOf(name) {
   if (typeof name !== 'string' || name === '') return null
   if (MARKDOWN_NAME.test(name)) return 'markdown'
   if (OFFICE_NAME.test(name)) return 'office'
+  if (PDF_NAME.test(name)) return 'pdf'
+  if (HTML_NAME.test(name)) return 'html'
   return null
 }
 
 /**
- * Keep an Office file's original extension when it is renamed. A missing
- * extension is appended from the current name; a different Office extension is
- * rejected instead of silently changing the file type.
+ * Keep a non-Markdown file's original extension when it is renamed. A missing
+ * extension is appended from the current name; typing another supported
+ * extension is rejected instead of silently changing the file type.
  */
-function officeRenameName(value, currentName) {
+function keepExtensionName(value, currentName) {
   const name = entryName(value)
   const currentExt = path.extname(typeof currentName === 'string' ? currentName : '').toLowerCase()
-  if (OFFICE_NAME.test(currentExt) !== true) return name
+  if (currentExt === '') return name
   if (name.toLowerCase().endsWith(currentExt)) return name
-  if (OFFICE_NAME.test(name)) {
-    throw new LibraryError('invalid_name', `Office 文件重命名请保留原扩展名（${currentExt}）`)
+  if (OFFICE_NAME.test(name) || PDF_NAME.test(name) || HTML_NAME.test(name)) {
+    throw new LibraryError('invalid_name', `重命名请保留原扩展名（${currentExt}）`)
   }
   return `${name}${currentExt}`
 }
@@ -1136,6 +1140,17 @@ function officeKitSource(entry, nodeId) {
   }
 }
 
+/** Return one cloud PDF file's bytes for the client's PDF.js viewer (no Office conversion). */
+async function previewPdfFile(config, cache, request) {
+  const nodeId = requireNodeId(request.nodeId)
+  const name = typeof request.name === 'string' ? request.name : ''
+  if (fileKindOf(name) !== 'pdf') {
+    throw new LibraryError('not_pdf', '这不是可预览的 PDF 文件')
+  }
+  const entry = await ensureOfficeSource(config, cache, nodeId, name, request.force === true)
+  return { pdf: entry.bytes, version: entry.version }
+}
+
 /** Convert one cloud Office file to PDF through the application's officeKit service. */
 async function previewOfficePdf(ctx, config, cache, request) {
   const nodeId = requireNodeId(request.nodeId)
@@ -1350,8 +1365,8 @@ async function operate(config, cache, request, ctx) {
       const parentId = typeof request.parentId === 'string' && request.parentId !== '' ? request.parentId : rootId
       const name = entryName(request.name)
       const kind = fileKindOf(name)
-      if (kind !== 'office' && kind !== 'markdown') {
-        throw new LibraryError('invalid_name', '只能上传 Markdown 或 Word、PowerPoint 或 Excel 文件（.md/.markdown/.doc/.docx/.xls/.xlsx/.ppt/.pptx）')
+      if (kind === null) {
+        throw new LibraryError('invalid_name', '只能上传 Markdown、PDF、HTML 或 Word、PowerPoint、Excel 文件（.md/.markdown/.pdf/.html/.htm/.doc/.docx/.xls/.xlsx/.ppt/.pptx）')
       }
       const bytes = request.bytes
       if (!Buffer.isBuffer(bytes) && !(bytes instanceof Uint8Array)) {
@@ -1404,6 +1419,13 @@ async function operate(config, cache, request, ctx) {
     case 'preview': {
       return previewOfficePage(ctx, config, cache, request)
     }
+    case 'previewHtml': {
+      const nodeId = requireNodeId(request.nodeId)
+      const node = await findCloudNodeAnyFresh(config, cache, nodeId)
+      if (fileKindOf(node.name) !== 'html') throw new LibraryError('not_html', '这不是可预览的 HTML 文件')
+      const content = await downloadCloudFile(config, cache, nodeId)
+      return { id: nodeId, content }
+    }
     case 'editStatus': {
       const nodeId = requireNodeId(request.nodeId)
       return editStatusOf(cache, nodeId)
@@ -1447,12 +1469,15 @@ async function operate(config, cache, request, ctx) {
       const file = request.kind === 'file'
       const relPath = await relativePathOf(config, cache, nodeId)
       const currentName = path.posix.basename(relPath)
-      // Markdown keeps its extension rule; Office files keep their original extension.
+      // Markdown keeps its extension rule; PDF/HTML/Office keep their original extension.
+      const kind = typeof request.fileKind === 'string' && request.fileKind !== ''
+        ? request.fileKind
+        : fileKindOf(currentName)
       const name = !file
         ? entryName(request.name)
-        : request.fileKind === 'office'
-          ? officeRenameName(request.name, currentName)
-          : markdownName(request.name)
+        : kind === 'markdown'
+          ? markdownName(request.name)
+          : keepExtensionName(request.name, currentName)
       const result = assertOk(
         await runBdpan(config, 'rename', [joinRemote(config, relPath), name]),
         `重命名“${name}”失败`,
@@ -1622,7 +1647,7 @@ function describeEntries(nodes, prefix, depth = 0) {
       continue
     }
     const size = formatSize(node.size)
-    const label = node.kind === 'office' ? '[Office]' : '[Markdown]'
+    const label = node.kind === 'office' ? '[Office]' : node.kind === 'pdf' ? '[PDF]' : node.kind === 'html' ? '[HTML]' : '[Markdown]'
     lines.push(`${label} ${entryPath}${size === '' ? '' : `（${size}）`}`)
   }
   return lines
@@ -1716,10 +1741,10 @@ function registerLibraryTools(ctx, config, cache) {
 
   disposers.push(ctx.tools.register({
     name: 'baidu_library_list',
-    description: '列出「百度资料库」（百度网盘「我的应用数据 / bdpan / 我的资料库」）某个目录的直接子项，包含文件夹、Markdown 文档和 Office 文件。'
+    description: '列出「百度资料库」（百度网盘「我的应用数据 / bdpan / 我的资料库」）某个目录的直接子项，包含文件夹、Markdown、PDF、HTML 与 Office 文件。'
       + '传 depth（1-8）可同时展开下层目录，方便一次看清嵌套目录结构（如 中间件/清结算）。'
       + '写文档前建议先用本工具确认目标目录已存在，避免误建同名文件夹。'
-      + 'Markdown 的相对路径可用于 baidu_library_read 与 baidu_library_write；Office 文件只能在页面里预览和编辑。',
+      + 'Markdown 的相对路径可用于 baidu_library_read 与 baidu_library_write；PDF、HTML 与 Office 文件只能在页面里预览。',
     parameters: {
       type: 'object',
       additionalProperties: false,
@@ -1814,8 +1839,8 @@ function registerLibraryTools(ctx, config, cache) {
           const node = findByPath(tree, filePath)
           if (node === null) throw new LibraryError('not_found', `资料库里没有这个文档：${filePath}`)
           if (node.type !== 'file') throw new LibraryError('not_a_file', `这是目录不是文档：${filePath}`)
-          if (node.kind === 'office') {
-            throw new LibraryError('not_markdown', `这是 Office 文件，只能在资料库页面里预览和用本机应用编辑，不能读取正文：${filePath}`)
+          if (node.kind !== 'markdown') {
+            throw new LibraryError('not_markdown', `这不是 Markdown 文件，只能在资料库页面里预览，不能读取正文：${filePath}`)
           }
           const content = await downloadCloudFile(config, cache, node.id)
           const truncated = content.length > MAX_TOOL_DOCUMENT_CHARS
@@ -1973,7 +1998,10 @@ async function handleRequest(config, cache, request, ctx) {
   }
   if (payload.op === 'previewPdf') {
     try {
-      const result = await previewOfficePdf(ctx, config, cache, payload)
+      const requestName = typeof payload.name === 'string' ? payload.name : ''
+      const result = fileKindOf(requestName) === 'pdf'
+        ? await previewPdfFile(config, cache, payload)
+        : await previewOfficePdf(ctx, config, cache, payload)
       return new Response(result.pdf, {
         status: 200,
         headers: {

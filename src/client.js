@@ -73,9 +73,12 @@ window.__ModuleLoader__.load({
     const API_PATH = 'api/baidu-library';
     /** Office formats the panel can preview and open for local editing. */
     const OFFICE_NAME = /\.(doc|docx|xls|xlsx|ppt|pptx)$/i;
-    /** Local files the upload button accepts: Markdown plus Office formats. */
-    const UPLOAD_NAME = /\.(md|markdown|doc|docx|xls|xlsx|ppt|pptx)$/i;
-    const UPLOAD_ACCEPT = '.md,.markdown,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
+    /** PDF and HTML formats previewed read-only. */
+    const PDF_NAME = /\.pdf$/i;
+    const HTML_NAME = /\.(html|htm)$/i;
+    /** Local files the upload button accepts: Markdown, PDF, HTML and Office formats. */
+    const UPLOAD_NAME = /\.(md|markdown|pdf|html|htm|doc|docx|xls|xlsx|ppt|pptx)$/i;
+    const UPLOAD_ACCEPT = '.md,.markdown,.pdf,.html,.htm,.doc,.docx,.xls,.xlsx,.ppt,.pptx';
     const MAX_OFFICE_BYTES = 50 * 1024 * 1024;
     const OFFICE_WHEEL_THRESHOLD = 48;
     const OFFICE_WHEEL_COOLDOWN_MS = 700;
@@ -94,8 +97,29 @@ window.__ModuleLoader__.load({
     /** Classify a tree node/selection; old cached trees without `kind` are inferred from the suffix. */
     function fileKindOf(node) {
       if (node === null || node === undefined) return 'markdown';
-      if (node.kind === 'office' || node.kind === 'markdown') return node.kind;
-      return OFFICE_NAME.test(typeof node.name === 'string' ? node.name : '') ? 'office' : 'markdown';
+      if (node.kind === 'office' || node.kind === 'markdown' || node.kind === 'pdf' || node.kind === 'html') return node.kind;
+      return fileKindFromName(typeof node.name === 'string' ? node.name : '');
+    }
+
+    /** Classify a file name into one of the supported preview kinds. */
+    function fileKindFromName(name) {
+      if (OFFICE_NAME.test(name)) return 'office';
+      if (PDF_NAME.test(name)) return 'pdf';
+      if (HTML_NAME.test(name)) return 'html';
+      return 'markdown';
+    }
+
+    /**
+     * Wrap a cloud HTML file for a sandboxed iframe: scripts cannot run, the
+     * frame has no same-origin access, and CSP blocks every network fetch.
+     */
+    function sandboxedHtmlDocument(source) {
+      const csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\'; font-src data:; media-src data: blob:;">';
+      const headOpen = /<head(?:\s[^>]*)?>/i;
+      if (headOpen.test(source)) return source.replace(headOpen, match => match + csp);
+      const htmlOpen = /<html(?:\s[^>]*)?>/i;
+      if (htmlOpen.test(source)) return source.replace(htmlOpen, match => match + '<head>' + csp + '</head>');
+      return '<!doctype html><html><head><meta charset="utf-8">' + csp + '</head><body>' + source + '</body></html>';
     }
 
     /** Short type badge text and color tone derived from a file name. */
@@ -106,6 +130,8 @@ window.__ModuleLoader__.load({
       if (extension === 'doc' || extension === 'docx') return { label: extension.toUpperCase(), tone: 'doc' };
       if (extension === 'xls' || extension === 'xlsx') return { label: extension.toUpperCase(), tone: 'xls' };
       if (extension === 'ppt' || extension === 'pptx') return { label: extension.toUpperCase(), tone: 'ppt' };
+      if (extension === 'pdf') return { label: 'PDF', tone: 'pdf' };
+      if (extension === 'html' || extension === 'htm') return { label: extension.toUpperCase(), tone: 'html' };
       return { label: extension === '' ? 'FILE' : extension.toUpperCase().slice(0, 4), tone: 'md' };
     }
 
@@ -414,9 +440,16 @@ window.__ModuleLoader__.load({
       uploading: '上传中…',
       uploaded: '已上传「{name}」',
       uploadedMany: '已上传 {count} 个文件',
-      uploadOnlyOffice: '只能上传 Markdown 或 Word、PowerPoint、Excel 文件（.md/.markdown/.doc/.docx/.xls/.xlsx/.ppt/.pptx）',
+      uploadOnlyOffice: '只能上传 Markdown、PDF、HTML 或 Word、PowerPoint、Excel 文件（.md/.markdown/.pdf/.html/.htm/.doc/.docx/.xls/.xlsx/.ppt/.pptx）',
       uploadTooLarge: '「{name}」超过 50 MB，暂不支持上传',
       officeReadonly: '只读预览',
+      pdfReadonly: 'PDF 只读预览',
+      htmlReadonly: 'HTML 只读预览',
+      htmlScriptsDisabled: '脚本与外部资源已禁用',
+      htmlPreviewTab: '预览',
+      htmlSourceTab: '源码',
+      htmlLoading: '正在加载 HTML…',
+      htmlPreviewFailed: 'HTML 预览失败',
       officeLoading: '正在加载预览…',
       officePage: '第 {page} / {pages} 页',
       officePrev: '上一页',
@@ -577,9 +610,16 @@ window.__ModuleLoader__.load({
       uploading: 'Uploading…',
       uploaded: 'Uploaded “{name}”',
       uploadedMany: 'Uploaded {count} files',
-      uploadOnlyOffice: 'Only Markdown or Word, PowerPoint, or Excel files can be uploaded (.md/.markdown/.doc/.docx/.xls/.xlsx/.ppt/.pptx)',
+      uploadOnlyOffice: 'Only Markdown, PDF, HTML, or Word, PowerPoint, or Excel files can be uploaded (.md/.markdown/.pdf/.html/.htm/.doc/.docx/.xls/.xlsx/.ppt/.pptx)',
       uploadTooLarge: '“{name}” exceeds 50 MB and cannot be uploaded',
       officeReadonly: 'Read-only preview',
+      pdfReadonly: 'PDF read-only preview',
+      htmlReadonly: 'HTML read-only preview',
+      htmlScriptsDisabled: 'Scripts and external resources disabled',
+      htmlPreviewTab: 'Preview',
+      htmlSourceTab: 'Source',
+      htmlLoading: 'Loading HTML…',
+      htmlPreviewFailed: 'HTML preview failed',
       officeLoading: 'Loading preview…',
       officePage: 'Page {page} / {pages}',
       officePrev: 'Previous',
@@ -1303,6 +1343,12 @@ window.__ModuleLoader__.load({
       '.dsh-bdlib-file-type--doc{color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent)}',
       '.dsh-bdlib-file-type--xls{color:var(--dsw-alias-state-success-primary);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 10%,transparent)}',
       '.dsh-bdlib-file-type--ppt{color:var(--dsw-alias-state-warn-primary);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 10%,transparent)}',
+      '.dsh-bdlib-file-type--pdf{color:#dc2626;background:color-mix(in srgb,#dc2626 10%,transparent)}',
+      '.dsh-bdlib-file-type--html{color:#0d9488;background:color-mix(in srgb,#0d9488 10%,transparent)}',
+      '.dsh-bdlib-html-wrap{flex:1;min-height:0;display:flex;position:relative;background:#fff}',
+      '.dsh-bdlib-html-frame{flex:1;width:100%;height:100%;border:0;background:#fff}',
+      '.dsh-bdlib-html-source-wrap{flex:1;min-height:0;overflow:auto;background:var(--dsw-alias-bg-base)}',
+      '.dsh-bdlib-html-source{margin:0;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-word;color:var(--dsw-alias-label-primary);user-select:text}',
       '.dsh-bdlib-row--active .dsh-bdlib-row-main{color:var(--dsw-alias-label-primary);font-weight:500}',
       '.dsh-bdlib-tree-icon{color:var(--dsw-alias-label-tertiary,var(--dsw-alias-label-secondary))}',
       '.dsh-bdlib-row--folder .dsh-bdlib-tree-icon,.dsh-bdlib-row--root .dsh-bdlib-tree-icon{color:var(--dsw-alias-label-secondary)}',
@@ -1988,6 +2034,10 @@ window.__ModuleLoader__.load({
       const [pdf, setPdf] = useState(null);
       /** File id currently using the page-image fallback (PDF conversion or PDF.js failed). */
       const [imageModeId, setImageModeId] = useState(null);
+      /** HTML preview state: `{ id, status, content, error }`. */
+      const [html, setHtml] = useState(null);
+      const [htmlMode, setHtmlMode] = useState('preview');
+      const [htmlReloadKey, setHtmlReloadKey] = useState(0);
       const [pdfFitWidth, setPdfFitWidth] = useState(0);
       const [pdfZoomMode, setPdfZoomMode] = useState('fit');
       const [pdfZoom, setPdfZoom] = useState(1);
@@ -2574,9 +2624,10 @@ window.__ModuleLoader__.load({
         void loadOfficePage(selection, page, {});
       }, [selection, office, imageModeId, loadOfficePage]);
 
-      // Primary preview: load the converted PDF for the selected Office file.
+      // Primary preview: load the converted PDF for Office, or the original PDF file.
       useEffect(() => {
-        if (selection === null || selection.type !== 'file' || fileKindOf(selection) !== 'office') {
+        const kind = selection === null || selection.type !== 'file' ? null : fileKindOf(selection);
+        if (kind !== 'office' && kind !== 'pdf') {
           pdfSeqRef.current += 1;
           if (pdf !== null) setPdf(null);
           if (imageModeId !== null) setImageModeId(null);
@@ -2586,6 +2637,32 @@ window.__ModuleLoader__.load({
         if (pdf !== null && pdf.id === selection.id) return;
         void loadPdfDocument(selection, false);
       }, [selection, pdf, imageModeId, loadPdfDocument]);
+
+      // HTML preview: fetch the document source once per selection (or reload).
+      useEffect(() => {
+        const kind = selection === null || selection.type !== 'file' ? null : fileKindOf(selection);
+        if (kind !== 'html') {
+          setHtml(previous => (previous === null ? previous : null));
+          return undefined;
+        }
+        const id = selection.id;
+        let cancelled = false;
+        setHtml({ id, status: 'loading', content: '', error: null });
+        setHtmlMode('preview');
+        callLibrary({ op: 'previewHtml', nodeId: id }).then(value => {
+          if (cancelled) return;
+          setHtml({
+            id,
+            status: 'ready',
+            content: value !== null && value !== undefined && typeof value.content === 'string' ? value.content : '',
+            error: null,
+          });
+        }).catch(error => {
+          if (cancelled) return;
+          setHtml({ id, status: 'error', content: '', error: describeFailure(error, t) });
+        });
+        return () => { cancelled = true; };
+      }, [selection === null ? '' : selection.id, selectedFileKind, htmlReloadKey, t]);
 
       // Release the previous PDF document when it is replaced or the panel unmounts.
       useEffect(() => {
@@ -2716,14 +2793,14 @@ window.__ModuleLoader__.load({
           const quiet = options !== undefined && options.quiet === true;
           const id = target.id;
           const kind = fileKindOf(target);
-          if (kind === 'office') {
+          if (kind !== 'markdown') {
             previewSeqRef.current += 1;
             markdownSeqRef.current += 1;
             setLoadingFileId(null);
             setBusy(false);
             setSelection({
               type: 'file',
-              kind: 'office',
+              kind,
               id,
               path: target.path,
               name: target.name,
@@ -2828,8 +2905,11 @@ window.__ModuleLoader__.load({
       const syncNow = useCallback(async () => {
         await refresh({ force: true });
         if (selection !== null && selection.type === 'file') {
-          if (fileKindOf(selection) === 'office') {
+          const kind = fileKindOf(selection);
+          if (kind === 'office' || kind === 'pdf') {
             await refreshOfficePreview(selection);
+          } else if (kind === 'html') {
+            setHtmlReloadKey(value => value + 1);
           } else if (!dirty) {
             await openFile(selection, { force: true });
           }
@@ -2848,7 +2928,7 @@ window.__ModuleLoader__.load({
 
       const save = useCallback(async options => {
         const silent = options !== undefined && options.silent === true;
-        if (selection === null || selection.type !== 'file' || fileKindOf(selection) === 'office') return false;
+        if (selection === null || selection.type !== 'file' || fileKindOf(selection) !== 'markdown') return false;
         // A silent write keeps the header and buttons steady; only the explicit
         // save shows the busy state.
         if (!silent) setBusy(true);
@@ -3071,7 +3151,7 @@ window.__ModuleLoader__.load({
             const created = await uploadLibraryFile(file, parentId);
             const name = typeof created.name === 'string' && created.name !== '' ? created.name : file.name;
             const id = created.id;
-            const fileKind = OFFICE_NAME.test(name) ? 'office' : 'markdown';
+            const fileKind = fileKindFromName(name);
             uploaded.push({ id, name, kind: fileKind, size: typeof created.size === 'number' ? created.size : undefined });
             treePatchRef.current.removals.delete(id);
             treePatchRef.current.additions.set(id, {
@@ -3791,22 +3871,135 @@ window.__ModuleLoader__.load({
           h('p', { className: 'dsh-bdlib-empty-title' }, selection.name),
           h('p', { className: 'dsh-bdlib-empty-hint' }, t('loading')),
         );
-      } else if (selectedFileKind === 'office') {
+      } else if (selectedFileKind === 'html') {
         const target = {
           type: 'file',
-          kind: 'office',
+          kind: 'html',
           id: selection.id,
           path: selection.path,
           name: selection.name,
           size: selection.size,
           modifyTime: selection.modifyTime,
         };
-        const imageFallback = imageModeId === selection.id;
+        const currentHtml = html !== null && html.id === selection.id ? html : null;
+        const htmlReady = currentHtml !== null && currentHtml.status === 'ready';
+        const htmlError = currentHtml !== null && currentHtml.status === 'error';
+        const htmlSource = htmlReady ? currentHtml.content : '';
+        const htmlTab = (mode, label) =>
+          h(
+            'button',
+            { type: 'button', 'aria-pressed': htmlMode === mode ? 'true' : 'false', onClick: () => setHtmlMode(mode) },
+            label,
+          );
+        pane = h(
+          'div',
+          { className: 'dsh-bdlib-editor' },
+          h(
+            'div',
+            { className: 'dsh-bdlib-editor-head' },
+            h('span', { className: 'dsh-bdlib-file-name', title: selection.name }, selection.name),
+            h('span', { className: 'dsh-bdlib-badge' }, t('htmlReadonly')),
+            h('span', { className: 'dsh-bdlib-file-meta' }, t('htmlScriptsDisabled')),
+            h(
+              'div',
+              { className: 'dsh-bdlib-segmented', role: 'group', 'aria-label': t('htmlReadonly') },
+              htmlTab('preview', t('htmlPreviewTab')),
+              htmlTab('source', t('htmlSourceTab')),
+            ),
+            h(
+              ActionButton,
+              {
+                variant: 'outline',
+                size: 'sm',
+                className: 'dsh-bdlib-action-btn',
+                disabled: busy,
+                title: t('downloadTitle'),
+                onClick: () => openExport(target),
+              },
+              t('download'),
+            ),
+            h(
+              ActionButton,
+              {
+                variant: 'outline',
+                size: 'sm',
+                className: 'dsh-bdlib-action-btn',
+                disabled: busy,
+                title: t('copyLinkTitle'),
+                onClick: event => { const anchor = event.currentTarget; void copyDocumentLink(target, anchor); },
+              },
+              t('copyLink'),
+            ),
+            h(
+              ActionButton,
+              {
+                variant: 'outline',
+                size: 'sm',
+                className: 'dsh-bdlib-action-btn dsh-bdlib-action--danger',
+                icon: h(TrashIcon, null),
+                disabled: busy,
+                onClick: () => { setDialogError(null); setDialog({ kind: 'delete', target }); },
+              },
+              t('deleteFile'),
+            ),
+          ),
+          htmlError
+            ? h(
+              'div',
+              { className: 'dsh-bdlib-empty' },
+              h('p', { className: 'dsh-bdlib-empty-title' }, t('htmlPreviewFailed')),
+              h('p', { className: 'dsh-bdlib-empty-error', role: 'alert' }, currentHtml.error || ''),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsh-bdlib-btn dsh-bdlib-btn--primary',
+                  onClick: () => setHtmlReloadKey(value => value + 1),
+                },
+                t('retry'),
+              ),
+            )
+            : !htmlReady
+              ? h(
+                'div',
+                { className: 'dsh-bdlib-empty' },
+                h('p', { className: 'dsh-bdlib-empty-hint' }, t('htmlLoading')),
+              )
+              : htmlMode === 'source'
+                ? h(
+                  'div',
+                  { className: 'dsh-bdlib-html-source-wrap' },
+                  h('pre', { className: 'dsh-bdlib-html-source' }, htmlSource),
+                )
+                : h(
+                  'div',
+                  { className: 'dsh-bdlib-html-wrap' },
+                  h('iframe', {
+                    className: 'dsh-bdlib-html-frame',
+                    title: selection.name,
+                    sandbox: '',
+                    srcDoc: sandboxedHtmlDocument(htmlSource),
+                    referrerPolicy: 'no-referrer',
+                  }),
+                ),
+        );
+      } else if (selectedFileKind === 'office' || selectedFileKind === 'pdf') {
+        const isOffice = selectedFileKind === 'office';
+        const target = {
+          type: 'file',
+          kind: selectedFileKind,
+          id: selection.id,
+          path: selection.path,
+          name: selection.name,
+          size: selection.size,
+          modifyTime: selection.modifyTime,
+        };
+        const imageFallback = isOffice && imageModeId === selection.id;
         const currentOffice = office !== null && office.id === selection.id ? office : null;
         const currentPdf = pdf !== null && pdf.id === selection.id ? pdf : null;
         const pdfReady = currentPdf !== null && currentPdf.status === 'ready';
         const pdfError = currentPdf !== null && currentPdf.status === 'error';
-        const editState = editSessions[selection.id] ?? null;
+        const editState = isOffice ? (editSessions[selection.id] ?? null) : null;
         const page = currentOffice !== null ? currentOffice.page : 1;
         const pageCount = currentOffice !== null ? currentOffice.pageCount : 0;
         const isLoading = currentOffice === null || currentOffice.loading;
@@ -3895,7 +4088,7 @@ window.__ModuleLoader__.load({
             'div',
             { className: 'dsh-bdlib-editor-head' },
             h('span', { className: 'dsh-bdlib-file-name', title: selection.name }, selection.name),
-            h('span', { className: 'dsh-bdlib-badge' }, t('officeReadonly')),
+            h('span', { className: 'dsh-bdlib-badge' }, isOffice ? t('officeReadonly') : t('pdfReadonly')),
             h(
               'span',
               { className: 'dsh-bdlib-file-meta' },
@@ -3974,18 +4167,20 @@ window.__ModuleLoader__.load({
                   t('officeFitWidth'),
                 ),
               ),
-            h(
-              ActionButton,
-              {
-                variant: 'outline',
-                size: 'sm',
-                className: 'dsh-bdlib-action-btn',
-                disabled: busy || uploading,
-                title: t('officeEdit'),
-                onClick: () => { void startOfficeEdit(target); },
-              },
-              t('officeEdit'),
-            ),
+            isOffice
+              ? h(
+                ActionButton,
+                {
+                  variant: 'outline',
+                  size: 'sm',
+                  className: 'dsh-bdlib-action-btn',
+                  disabled: busy || uploading,
+                  title: t('officeEdit'),
+                  onClick: () => { void startOfficeEdit(target); },
+                },
+                t('officeEdit'),
+              )
+              : null,
             h(
               ActionButton,
               {

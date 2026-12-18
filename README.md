@@ -1,6 +1,6 @@
 # 百度资料库
 
-在 DeepSeek Harness 左侧栏直接管理百度网盘文档：Markdown 编辑与实时预览、Office 文件预览、上传、整理，一份面板全部完成。
+在 DeepSeek Harness 左侧栏直接管理百度网盘文档：Markdown 编辑与实时预览，PDF / Office / HTML 文件预览，上传与整理，一份面板全部完成。
 
 ![工作台：目录树、Markdown 编辑与实时预览](assets/screenshot-1.png)
 
@@ -13,6 +13,8 @@
 - **实时预览**：右侧同步渲染标题、列表、引用、代码块、表格与链接；关闭原始 HTML，文档里的脚本只会作为文本显示。
 - **自动保存与草稿保护**：停止输入约 2 秒后静默写回云端；切走或窗口隐藏时立即保存；未保存内容作为草稿保留，切换文档前自动保存。
 - **Office 文件预览**：`.doc/.docx/.xls/.xlsx/.ppt/.pptx` 上传后转为 PDF 连续滚动预览，失败时降级为逐页 PNG；不依赖本机安装 Office。
+- **PDF 预览**：`.pdf` 直接交给内置 PDF.js 连续滚动预览，支持缩放、适应宽度和多页翻阅，不需要 Office 转换。
+- **HTML 预览**：`.html/.htm` 在禁脚本、禁同源、禁外部资源请求的沙箱 iframe 中只读渲染，内联样式与 data URL 图片可用；可切换「源码」查看原文。
 - **用本机应用编辑**：把 Office 文件下载到临时副本并用系统默认应用打开，保存后一键写回百度网盘；云端有变更时先提示确认。
 - **文件整理**：行内重命名、拖拽移动到文件夹或根目录、右键菜单、按原结构导出文件夹；复制文档链接不创建分享。
 - **可回收删除**：删除只把文件移入资料库根目录下的 `_回收站` 文件夹（目录树隐藏），可在百度网盘里移回原位置。
@@ -32,6 +34,14 @@
 ![首次使用引导：安装 bdpan 与登录百度网盘](assets/screenshot-4.png)
 
 *首次使用引导：本机未安装 bdpan 时显示安装命令，安装后一键获取百度网盘授权链接。*
+
+![PDF 预览](assets/screenshot-5.png)
+
+*PDF 预览：内置 PDF.js 连续滚动，支持缩放与按页翻阅。*
+
+![HTML 预览](assets/screenshot-6.png)
+
+*HTML 预览：沙箱 iframe 静态渲染，可切换源码；脚本与外部资源已禁用。*
 
 ## 安装
 
@@ -72,7 +82,7 @@ dsh plugin add github:suifeng3051/dsh-baidu-library
 | `baidu_library_read` | 读取一篇 Markdown 的正文（超过 30000 字符截断并标记） | `path` |
 | `baidu_library_write` | 新建或覆盖 Markdown；缺失的中间目录默认拒绝并提示同名目录候选，`createDirs=true` 才新建；超过 1 MiB 拒写 | `path`、`content`、`mode`（`create` 默认 / `overwrite`）、`createDirs`（默认 `false`） |
 
-Office 文件可以对 `baidu_library_list` 可见，但不能通过工具读取正文，只能在面板中预览或写回。
+PDF、HTML、Office 文件都可以对 `baidu_library_list` 可见，但不能通过工具读取正文，只能在面板中预览。
 
 ## 数据与安全
 
@@ -82,6 +92,7 @@ Office 文件可以对 `baidu_library_list` 可见，但不能通过工具读取
 - **删除可恢复**：删除 = 移动到资料库根目录的 `_回收站/` 文件夹；重名时自动加序号，不调用 `bdpan rm`。
 - **临时文件即用即删**：上传、下载、预览使用系统临时目录下的私有目录；「用本机应用编辑」的副本在写回或放弃后删除，超过 12 小时的残留会在下次启动时清理。
 - **不擅自分享**：复制文档链接使用 `bdpan ls` 返回的 `return_url`，不会自动创建分享链接，不改动网盘权限。
+- **HTML 安全预览**：HTML 只在 `sandbox` iframe 中渲染，脚本被 sandbox 与 CSP 双重禁用，无法访问应用数据、Cookie 或发起外部请求。
 
 ## 配置
 
@@ -96,7 +107,8 @@ Office 文件可以对 `baidu_library_list` 可见，但不能通过工具读取
 
 - 只能管理百度网盘「我的应用数据 / bdpan」下的资料库目录，不能管理网盘其他目录。
 - Markdown 单文件上限 2 MiB（超过不打开、不保存）；Office 单文件上限 50 MB（超过不预览、不上传、不写回）；目录树最多 3000 条、8 层深度；每次保存都是整文件覆盖上传。
-- 只列出 `.md/.markdown` 与 `.doc/.docx/.xls/.xlsx/.ppt/.pptx` 普通文件；其他格式不出现在目录树中；不提供全文搜索。
+- 只列出 `.md/.markdown`、`.pdf`、`.html/.htm` 与 `.doc/.docx/.xls/.xlsx/.ppt/.pptx` 普通文件；其他格式不出现在目录树中；不提供全文搜索。
+- PDF 单文件上限 50 MB；HTML 单文件上限 2 MB；HTML 预览不执行 `<script>`、不加载外部 CSS/图片/字体（仅内联样式与 data URL 图片），依赖外部资源或 JavaScript 的页面会显示不完整。
 - Excel 宽表按 LibreOffice 排版分页，可能被拆页；PDF 预览画布不支持文字选择/复制；预览不支持围栏代码语法高亮。
 - 非 SVIP 账号的大文件上传/下载可能受百度网盘限速影响。
 - 只支持 macOS 与 Windows x64；Windows 上 bdpan 的安装位置与真机效果尚未充分验证。

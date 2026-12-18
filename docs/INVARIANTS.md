@@ -28,7 +28,8 @@
 
 ## 上传、下载与 Office
 
-- [ ] 上传允许 `.md` / `.markdown` 与 `.doc/.docx/.xls/.xlsx/.ppt/.pptx`；前端文件选择器、前端校验、Host `upload` 校验必须一致。
+- [ ] 上传允许 `.md` / `.markdown`、`.pdf`、`.html/.htm` 与 `.doc/.docx/.xls/.xlsx/.ppt/.pptx`；前端文件选择器、前端校验、Host `upload` 校验必须一致。
+- [ ] PDF 预览直接返回原始 PDF 字节并复用 PDF.js/IndexedDB 缓存；HTML 预览必须保持 sandbox iframe（无 allow-scripts / allow-same-origin）+ CSP 禁外部请求，不得在应用页面内执行 HTML 脚本。
 - [ ] 单文件上限 50 MB；不支持的类型给出明确错误。
 - [ ] 上传 Markdown 后节点类型为 `markdown`，点击进入 Markdown 编辑器；上传 Office 后走只读预览/本地编辑流程。
 - [ ] Office 预览失败时走逐页 PNG 降级；PDF/预览缓存与临时目录行为不能被破坏。
