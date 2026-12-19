@@ -1,7 +1,7 @@
 {
   "name": "dsh-baidu-library",
-  "version": "1.2.0",
-  "description": "Native DSH document library plugin for Baidu Netdisk: Markdown editor, PDF/HTML/Office preview, agent tools, and automatic cloud sync.",
+  "version": "1.3.0",
+  "description": "My Library: DSH document library plugin with Markdown editor, PDF/HTML/Office preview, and agent tools; files sync and store automatically in Baidu Netdisk.",
   "author": "suifeng3051",
   "license": "MIT",
   "repository": {
@@ -32,7 +32,8 @@
     "dsh-native",
     "agent-tools",
     "agent-context",
-    "model-tools"
+    "model-tools",
+    "my-library"
   ],
   "type": "module",
   "engines": {

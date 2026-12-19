@@ -1,5 +1,5 @@
 /**
- * Browser half of the 百度资料库 bundle — source file.
+ * Browser half of the 我的资料库 bundle — source file.
  *
  * Bundled by esbuild into `../client.js` (an IIFE that registers one lazy
  * module factory). The library lives in Baidu Netdisk (百度网盘「我的应用数据 / bdpan」)
@@ -308,8 +308,8 @@ window.__ModuleLoader__.load({
     }
 
     const zh = {
-      panel: '百度资料库',
-      title: '百度资料库',
+      panel: '我的资料库',
+      title: '我的资料库',
       cloudTag: '百度网盘',
       newFolder: '新建文件夹',
       newFile: '新建 Markdown 文件',
@@ -322,7 +322,7 @@ window.__ModuleLoader__.load({
       save: '保存',
       saving: '保存中…',
       unsaved: '未保存',
-      saved: '已保存到百度网盘',
+      saved: '已保存并同步到百度网盘',
       savedAtHint: '已保存 {time}',
       rename: '重命名',
       rowActions: '行操作',
@@ -380,10 +380,10 @@ window.__ModuleLoader__.load({
       loadFailedTitle: '无法读取百度网盘资料库',
       loadFailedHint: '请确认本机已安装并登录 bdpan（百度网盘命令行）、网络可用，然后重试。',
       retry: '重试',
-      setupTitle: '开始使用百度资料库',
+      setupTitle: '开始使用我的资料库',
       setupSubtitle: '完成以下两步，即可在左侧栏管理百度网盘里的文档。',
       setupStep1: '安装 bdpan 命令行',
-      setupStep1Desc: '百度资料库通过百度网盘官方命令行工具 bdpan（3.9.0 及以上）访问你的网盘，无需安装百度网盘桌面客户端。',
+      setupStep1Desc: '我的资料库通过百度网盘官方命令行工具 bdpan（3.9.0 及以上）同步和存储你的文档，无需安装百度网盘桌面客户端。',
       setupInstalled: '已安装 v{version}',
       setupVersionTooOld: '当前版本 {version}，需要 3.9.0 及以上，请先升级 bdpan。',
       setupVersionUnknown: '无法识别 bdpan 版本，请确认版本不低于 3.9.0。',
@@ -478,8 +478,8 @@ window.__ModuleLoader__.load({
     };
 
     const en = {
-      panel: 'Baidu library',
-      title: 'Baidu library',
+      panel: 'My Library',
+      title: 'My Library',
       cloudTag: 'Baidu Netdisk',
       newFolder: 'New folder',
       newFile: 'New Markdown file',
@@ -492,7 +492,7 @@ window.__ModuleLoader__.load({
       save: 'Save',
       saving: 'Saving…',
       unsaved: 'Unsaved',
-      saved: 'Saved to Baidu Netdisk',
+      saved: 'Saved and synced to Baidu Netdisk',
       savedAtHint: 'Saved {time}',
       rename: 'Rename',
       rowActions: 'Row actions',
@@ -550,10 +550,10 @@ window.__ModuleLoader__.load({
       loadFailedTitle: 'Cannot read the Baidu Netdisk library',
       loadFailedHint: 'Check that the bdpan CLI (Baidu Netdisk) is installed and signed in on this machine, and the network is available, then retry.',
       retry: 'Retry',
-      setupTitle: 'Get started with Baidu library',
+      setupTitle: 'Get started with My Library',
       setupSubtitle: 'Complete the two steps below to manage your Baidu Netdisk documents in the left sidebar.',
       setupStep1: 'Install the bdpan CLI',
-      setupStep1Desc: 'Baidu library uses the official Baidu Netdisk command-line tool bdpan (3.9.0 or later) to reach your drive. The Baidu Netdisk desktop app is not required.',
+      setupStep1Desc: 'My Library uses the official Baidu Netdisk command-line tool bdpan (3.9.0 or later) to sync and store your documents. The Baidu Netdisk desktop app is not required.',
       setupInstalled: 'Installed v{version}',
       setupVersionTooOld: 'Version {version} is installed; 3.9.0 or later is required. Update bdpan first.',
       setupVersionUnknown: 'Could not read the bdpan version. Make sure it is 3.9.0 or later.',

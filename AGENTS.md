@@ -1,4 +1,4 @@
-# 百度资料库插件（dsh-baidu-library）
+# 我的资料库插件（dsh-baidu-library）
 
 DSH 插件：在左侧栏管理百度网盘「我的应用数据 / bdpan / 我的资料库」目录。先把本文件和
 `docs/INVARIANTS.md`、相关 `docs/decisions/` 读完，再修改代码。

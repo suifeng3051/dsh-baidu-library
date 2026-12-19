@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "百度资料库",
-    "description": "DSH 原生资料库插件：天然兼容 DeepSeek Harness，在左侧栏直接管理你的百度网盘云文档。支持 Markdown 语法高亮、实时预览、格式工具栏与自动保存；支持 PDF、HTML 与 Word / PowerPoint / Excel 文件上传、只读预览（Office 可用本机应用编辑后写回）。内置 baidu_library_list / read / write 模型工具，Agent 可随时按路径加载、查询和写入资料库资料；上传、下载、读取直接走百度网盘并复用本地缓存，记录时自动同步云端，换设备也能接着写，再也不用为资料存在哪里而苦恼。删除的文件移入资料库下的 _回收站 文件夹，可在百度网盘中找回。需要本机已安装并登录 bdpan 命令行（3.9.0 及以上）；未安装、未登录或断网时页面会显示初始化引导并可重试。关闭插件只移除入口与页面，云端文件不受影响。遇到问题欢迎在 GitHub 上联系 @suifeng3051（https://github.com/suifeng3051/dsh-baidu-library/issues）。"
+    "title": "我的资料库",
+    "description": "「我的资料库」——DSH 专属资料库插件，天然兼容 DeepSeek Harness：在左侧栏随时记录、编辑和预览文档。支持 Markdown 语法高亮、实时预览、格式工具栏与自动保存；支持 PDF、HTML 与 Word / PowerPoint / Excel 文件上传、只读预览（Office 可用本机应用编辑后写回）。内容自动同步并存储到百度网盘，换设备也能接着写，再也不用为资料存在哪里而苦恼。内置 baidu_library_list / read / write 模型工具，Agent 可随时按路径加载、查询和写入资料库资料；上传、下载、读取通过百度网盘并复用本地缓存。删除的文件移入资料库下的 _回收站 文件夹，可在百度网盘中找回。需要本机已安装并登录 bdpan 命令行（3.9.0 及以上）；未安装、未登录或断网时页面会显示初始化引导并可重试。关闭插件只移除入口与页面，云端文件不受影响。遇到问题欢迎在 GitHub 上联系 @suifeng3051（https://github.com/suifeng3051/dsh-baidu-library/issues）。"
   }
 }

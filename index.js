@@ -1,5 +1,5 @@
 /**
- * Host half of the 百度资料库 bundle.
+ * Host half of the 我的资料库 bundle.
  *
  * Owns one authenticated exact Fetch route on Connection's `/api` channel and
  * the folder/Markdown-file operations behind it. The library lives in 百度网盘
@@ -1741,7 +1741,7 @@ function registerLibraryTools(ctx, config, cache) {
 
   disposers.push(ctx.tools.register({
     name: 'baidu_library_list',
-    description: '列出「百度资料库」（百度网盘「我的应用数据 / bdpan / 我的资料库」）某个目录的直接子项，包含文件夹、Markdown、PDF、HTML 与 Office 文件。'
+    description: '列出「我的资料库」（存储在百度网盘「我的应用数据 / bdpan / 我的资料库」）某个目录的直接子项，包含文件夹、Markdown、PDF、HTML 与 Office 文件。'
       + '传 depth（1-8）可同时展开下层目录，方便一次看清嵌套目录结构（如 中间件/清结算）。'
       + '写文档前建议先用本工具确认目标目录已存在，避免误建同名文件夹。'
       + 'Markdown 的相对路径可用于 baidu_library_read 与 baidu_library_write；PDF、HTML 与 Office 文件只能在页面里预览。',
@@ -1803,7 +1803,7 @@ function registerLibraryTools(ctx, config, cache) {
 
   disposers.push(ctx.tools.register({
     name: 'baidu_library_read',
-    description: '读取「百度资料库」里一篇 Markdown 文档的正文。'
+    description: '读取「我的资料库」里一篇 Markdown 文档的正文。'
       + `超过 ${MAX_TOOL_DOCUMENT_CHARS} 字符时截断并标记 truncated。`,
     parameters: {
       type: 'object',
@@ -1859,7 +1859,7 @@ function registerLibraryTools(ctx, config, cache) {
 
   disposers.push(ctx.tools.register({
     name: 'baidu_library_write',
-    description: '把 Markdown 正文写入「百度资料库」：默认只新建，文档已存在时失败；'
+    description: '把 Markdown 正文写入「我的资料库」：默认只新建，文档已存在时失败；'
       + '传 mode=overwrite 才覆盖。缺失的中间目录默认拒绝创建并返回已存在的同名目录候选；'
       + '确认要在新目录下写入时传 createDirs=true。内容超过 1 MiB 时拒写。',
     parameters: {
